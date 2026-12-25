@@ -123,19 +123,11 @@ flowchart LR
 
 </details>
 
-## <a id="support"></a>❤️ 支持我
+## <a id="support"></a>✦ 支持 POMP NET
 
-WayOut 完全免费、独立开发，背后只有我一个开发者。把它维护下去
-要花很多时间和精力。如果它帮到了你，不妨考虑捐赠支持一下。
+您的支持将帮助持续开发、维护项目并改善连接体验。安全支付链接将在完成配置与验证后发布。应用和文档中不会放入未经核实的收款地址。
 
-| 币种 | 网络 | 地址 |
-|---|---|---|
-| USDT | TRC20 | `TM1af8sE86r61wqwpuicD46EK622FWDnut` |
-| USDT | BEP20 | `0xfbd156D521455C7438BB13112dDaEF7dD172a3e2` |
-| TON (GRAM) | TON | `UQDZaSqKVzSfV3LRy6zYwKjyaM02jKxVDFkvqFw-p4KH7Bp5` |
-
-> [!CAUTION]
-> 转账前请核对网络。选错网络发出的加密货币，可能就永远找不回来了。
+**开发：POMP NET MOHAMMAD。**
 
 ## <a id="built-on"></a>🙏 致谢
 
