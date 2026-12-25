@@ -4,7 +4,7 @@ Pomp VPN is a downstream, independently branded Android application
 maintained in this repository by POMP NET MOHAMMAD.
 
 - Destination repository: https://github.com/PompNetMohammadOfficial/Pomp-Vpn-
-- Working branch: `pompnet-branding`
+- Working branch: `main`
 - Upstream project: https://github.com/justVisiting992/WayOut
 - Application ID: `com.pompnetmohammad.vpn`
 - Product name: Pomp VPN
