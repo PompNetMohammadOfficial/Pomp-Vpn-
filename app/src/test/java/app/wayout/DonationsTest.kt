@@ -38,26 +38,9 @@ class DonationsTest {
         File(root(), path).readText()
 
     @Test
-    fun suppliedEntriesStandExactAndRender() {
-        // Coin, network and address exactly as Arman supplied
-        // them, checksums verified before entry: TRON
-        // Base58Check, BEP20 EIP-55, TON CRC16.
-        val expected = listOf(
-            DonationEntry(
-                "USDT", "TRC20",
-                "TM1af8sE86r61wqwpuicD46EK622FWDnut",
-            ),
-            DonationEntry(
-                "USDT", "BEP20",
-                "0xfbd156D521455C7438BB13112dDaEF7dD172a3e2",
-            ),
-            DonationEntry(
-                "TON (GRAM)", "TON",
-                "UQDZaSqKVzSfV3LRy6zYwKjyaM02jKxVDFkvqFw-p4KH7Bp5",
-            ),
-        )
-        assertEquals(expected, Donations.ENTRIES)
-        assertEquals(expected, Donations.validEntries())
+    fun noUnverifiedUpstreamPaymentDestinationsArePublished() {
+        assertTrue(Donations.ENTRIES.isEmpty())
+        assertTrue(Donations.validEntries().isEmpty())
     }
 
     @Test
@@ -99,8 +82,8 @@ class DonationsTest {
         // The card face, exactly as ordered: bigger title,
         // smaller subtitle, heart on the physical left
         // spanning both lines in every language.
-        assertTrue(main.contains("L10n.t(\"Support Me\")"))
-        assertTrue(main.contains("L10n.t(\"WayOut needs your love\")"))
+        assertTrue(main.contains("SUPPORT POMP NET"))
+        assertTrue(main.contains("Help us build what comes next"))
         assertTrue(
             main.contains("layoutDirection = View.LAYOUT_DIRECTION_LTR"),
         )
@@ -118,7 +101,7 @@ class DonationsTest {
         // first and the network caution last, after the
         // entry list.
         assertTrue(
-            main.contains("Donation addresses are coming soon."),
+            main.contains("A secure support link will be published soon."),
         )
         assertTrue(
             !main.contains("QR code for the donation address"),
@@ -165,13 +148,13 @@ class DonationsTest {
     @Test
     fun donationStringsReadInEveryLanguage() {
         val keys = listOf(
-            "Support Me",
+            "SUPPORT POMP NET",
             "Support",
             "Not now",
             "Please wait a few seconds",
-            "WayOut needs your love",
-            "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation.",
-            "Donation addresses are coming soon.",
+            "Help us build what comes next",
+            "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience.",
+            "A secure support link will be published soon.",
             "Copy address",
             "Address copied",
             "Check the network before sending. Crypto sent on " +
