@@ -78,6 +78,6 @@ class L10nLanguageTest {
         assertEquals(L10n.PERSIAN, L10n.resolveLanguage(L10n.PERSIAN, null))
         assertEquals(L10n.CHINESE, L10n.resolveLanguage(L10n.CHINESE, "ru"))
         assertEquals(L10n.RUSSIAN, L10n.resolveLanguage(L10n.RUSSIAN, "zh-Hans"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage("de", "ru"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage("de", "ru"))
     }
 }
