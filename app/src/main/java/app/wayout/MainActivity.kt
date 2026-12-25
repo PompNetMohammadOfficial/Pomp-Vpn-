@@ -6015,15 +6015,15 @@ class MainActivity : Activity() {
             val guideCard = guideCard(guide)
             val status = when {
                 address == null && phase == Engine.Phase.CONNECTED ->
-                    "WayOut is connected."
+                    "Pomp VPN is connected."
                 address == null &&
                     (phase == Engine.Phase.OFF || phase == Engine.Phase.FAILED) ->
-                    "WayOut is not connected. Connect first."
-                address == null -> "WayOut is connecting."
+                    "Pomp VPN is not connected. Connect first."
+                address == null -> "Pomp VPN is connecting."
                 phase == Engine.Phase.CONNECTED -> "Ready to scan."
                 phase == Engine.Phase.OFF || phase == Engine.Phase.FAILED ->
-                    "WayOut is not connected. Connect first, then scan."
-                else -> "WayOut is connecting. Wait for Connected, then scan."
+                    "Pomp VPN is not connected. Connect first, then scan."
+                else -> "Pomp VPN is connecting. Wait for Connected, then scan."
             }
             guideCard.addView(TextView(this).apply {
                 text = L10n.t(status)
