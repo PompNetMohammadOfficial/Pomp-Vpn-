@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Engine has no WPF and no Windows-only managed API. Job Object
+         P/Invoke is declared here but only called on Windows, so the
+         project stays buildable and testable off Windows. The app head
+         targets net10.0-windows (see spike/WayOut.Spike). -->
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The brain decision tables (watcher, ghost, learned and dead
+         memory guards) live in Core; the engine roads that execute
+         them (witnesses, learned store, dead memory) read them from
+         there instead of mirroring constants a second time. -->
+    <ProjectReference Include="..\WayOut.Core\WayOut.Core.csproj" />
+    <!-- Test seams: Core.Tests drives engine internals beside
+         the brain tables, Windows.Tests drives the machinery
+         roads. Declared here; the static gate enumerates
+         every grant in every csproj. App.Tests needs no
+         engine or windows internals and gets no grant. -->
+    <InternalsVisibleTo Include="WayOut.Core.Tests" />
+    <InternalsVisibleTo Include="WayOut.Windows.Tests" />
+  </ItemGroup>
+</Project>

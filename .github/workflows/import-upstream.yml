@@ -1,0 +1,45 @@
+name: Import upstream source into POMP NET staging branch
+
+on:
+  push:
+    branches:
+      - import/upstream-base
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pompnet-upstream-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout POMP NET staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: import/upstream-base
+          fetch-depth: 0
+
+      - name: Download upstream source snapshot
+        run: |
+          set -euo pipefail
+          git clone --depth=1 https://github.com/justVisiting992/WayOut.git /tmp/wayout-upstream
+          mkdir -p upstream-workflows
+          cp -a /tmp/wayout-upstream/.github/workflows/. upstream-workflows/
+          tar -C /tmp/wayout-upstream --exclude=.git --exclude=.github/workflows -cf - . | tar -C "$GITHUB_WORKSPACE" -xf -
+
+      - name: Commit imported source
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No upstream file changes to import."
+            exit 0
+          fi
+          git commit -m "Import complete upstream source snapshot (workflows archived)"
+          git push origin HEAD:import/upstream-base

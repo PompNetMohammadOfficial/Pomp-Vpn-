@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window itself carries the app's surface color, declared in
+         the theme the way the reference clients declare theirs: the
+         status bar area and every frame before the content paints show
+         the same background as the body, in both modes, instead of the
+         platform default. The activity also sets the exact palette
+         surface as the window background at startup, which covers the
+         dynamic-color tones a static resource cannot name exactly. -->
+    <style name="Theme.PompNet" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/wayout_window_bg</item>
+        <item name="android:statusBarColor">@color/wayout_window_bg</item>
+        <item name="android:navigationBarColor">@color/wayout_window_bg</item>
+        <!-- Landscape left band fix: without a cutout mode the
+             platform default letterboxes the window clear of the
+             camera cutout in landscape, leaving an undimmed band
+             beside it. shortEdges lets the window fill the short
+             edges in both orientations; content stays clear of
+             the cutout through the insets padding the layouts
+             already apply. Menu dialog windows set the same road
+             programmatically in MainActivity. -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <item name="android:scrollViewStyle">@style/PompNet.NoScrollBars</item>
+        <item name="android:horizontalScrollViewStyle">@style/PompNet.NoScrollBars.Horizontal</item>
+        <item name="android:listViewStyle">@style/PompNet.NoScrollBars.List</item>
+    </style>
+
+    <!-- No visible scroll bars anywhere (user order
+         2026-12-20): every scroller the theme can reach
+         draws none, main screen, sheets, settings, lists.
+         Scrolling itself, touch and autoscroll are
+         untouched; only the bar drawing is off. The
+         creation sites also pin it in code. -->
+    <style name="PompNet.NoScrollBars" parent="android:Widget.Material.ScrollView">
+        <item name="android:scrollbars">none</item>
+    </style>
+    <style name="PompNet.NoScrollBars.Horizontal" parent="android:Widget.Material.HorizontalScrollView">
+        <item name="android:scrollbars">none</item>
+    </style>
+    <style name="PompNet.NoScrollBars.List" parent="android:Widget.Material.ListView">
+        <item name="android:scrollbars">none</item>
+    </style>
+</resources>

@@ -1,0 +1,34 @@
+name: POMP NET Portal
+on:
+  push:
+    branches: [pompnet-branding]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pompnet-portal.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pompnet-portal
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout portal
+        uses: actions/checkout@v4
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload portal
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: Deploy portal
+        id: deployment
+        uses: actions/deploy-pages@v4

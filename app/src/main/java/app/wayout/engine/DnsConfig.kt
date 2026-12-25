@@ -1,0 +1,436 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 the WayOut project
+package app.wayout.engine
+
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+
+/**
+ * PattNG's DNS mechanism, copied whole from its CoreConfigManager
+ * (configureDns and configureLocalDns) with its AppConfig defaults, and
+ * adapted only at WayOut's seams: the SOCKS inbound tag is "socks",
+ * the serving outbound tag is "proxy", and the only routing ruleset is
+ * the Iran preset in RoutingRules.
+ *
+ * The DNS mechanism rides in the serving config in both routing
+ * states, with one named adaptation at the routing seam:
+ *
+ * - Routing active: a "dns" section whose first server is fakedns,
+ *   scoped to the preset's non-blocked domain rules, then a domestic
+ *   "localhost" server for those same domains, and finally PattNG's
+ *   remote DNS default, Google DNS over HTTPS. There is no top-level
+ *   "fakedns" block: the core's default fake IP pools apply, which
+ *   is PattNG's explicit choice (CoreConfigManager.configureLocalDns).
+ * - Routing off: the fakedns server is omitted entirely, and the
+ *   inbound sniffing drops "fakedns" with it (CoreManager),
+ *   unless manual bypass domains stand (ManualRouting): those
+ *   join the fakedns scope and get their own domestic server
+ *   in either routing state, because a manual direct name
+ *   must resolve domestic and answer fake exactly like a
+ *   preset direct name, and the preset domestic servers ride
+ *   only while routing is active. In both states a localhost
+ *   server scoped to the private and localhost names stands
+ *   ahead of the remote servers, so dns-out answers those
+ *   names on the phone instead of leaking them to the remote
+ *   resolver road. The remote servers are the
+ *   user's manual DNS choice (ManualRouting.dnsPresetServers),
+ *   auto being PattNG's default; their upstream road is still
+ *   the dns-module rule to the proxy outbound, so a custom
+ *   resolver is reached through the chain, never direct, and
+ *   the +local shapes that would dial it direct are refused at
+ *   parse time. This
+ *   mirrors PattNG's own fakeDNS-off branch, verified in its source:
+ *   configureLocalDns adds the fakedns server only when
+ *   PREF_FAKE_DNS_ENABLED is on, and configureInbounds adds
+ *   "fakedns" to destOverride only under the same flag, so a config
+ *   with no fakedns server and no fakedns destOverride is a shape
+ *   the fork already runs. WayOut maps routing-off onto that off
+ *   branch because an unscoped fakedns server (empty domain list)
+ *   would answer every name with a fake IP while no routing rule
+ *   exists to carry the domestic names it exists for. Adaptation
+ *   named: PattNG's flag is a user setting defaulting on, WayOut's
+ *   is the routing toggle.
+ * - A "dns-out" outbound (the core's DNS protocol outbound) that the
+ *   port-53 hijack rule feeds, so app DNS queries entering the TUN are
+ *   answered by the core resolver instead of riding the exit config as
+ *   raw UDP, which an exit server may not relay at all.
+ * - Routing rules at the top of the rule list: the port-53 hijack into
+ *   dns-out, the domestic resolver's own queries out the direct
+ *   outbound (routing active only, the only state where that outbound
+ *   exists), and the resolver module's upstream queries through the
+ *   serving outbound, so remote resolution rides the chain.
+ *
+ * The hosts map is PattNG's hardcoded one, verbatim: it pins the
+ * well-known DNS provider hostnames to their addresses so resolving
+ * them never depends on a resolver that is not up yet.
+ *
+ * DNS settings adaptations, named: PattNG exposes two
+ * free-text preferences, pref_remote_dns and
+ * pref_domestic_dns, comma-separated, parsed by
+ * SettingsManager.getRemoteDnsServers and
+ * getDomesticDnsServers with empty falling back to
+ * DNS_PROXY and DNS_DIRECT. WayOut keeps that mechanism
+ * and those fallbacks, and puts preset dropdowns in
+ * front: a preset is a named server list, Manual is
+ * PattNG's free text with line or comma separation and
+ * stricter validation (invalid lines named, +local
+ * refused). The status line and test button are WayOut
+ * additions with no PattNG counterpart. Serve-stale and
+ * parallel query stay PattNG's defaults, off.
+ *
+ * Named limits and adaptations:
+ * - The port-53 hijack covers the internal SOCKS inbound
+ *   only. A LAN client's plain DNS chains to the exit like
+ *   its other traffic (adaptation: PattNG has one SOCKS
+ *   inbound), so an Iranian-domain query from a guest is
+ *   never answered by the phone's domestic localhost
+ *   resolver and never reaches a LAN resolver from the phone.
+ *   The dns section cannot scope a server by inbound, which
+ *   is why the guest road is the chain instead of dns-out.
+ *   Named limit: an exit that does not relay UDP leaves guest
+ *   plain DNS unanswered, while guest DNS over TCP and HTTPS
+ *   still chain. The private domain scope is left out of the
+ *   fakedns scope and the chosen domestic servers' scope, and
+ *   scoped to a localhost server instead: a fake answer would
+ *   send a local name to the direct outbound as a fake
+ *   address, and a chosen domestic resolver is still another
+ *   party to leak a local name to. Named LAN limit: the dns
+ *   section cannot scope a server by inbound, so a guest
+ *   domain destination the core itself resolves could be
+ *   answered from the phone's local names; guest port-53
+ *   never enters dns-out, no direct rule names the guest
+ *   inbound, and the answer still chains to the exit, never
+ *   direct to the phone's LAN.
+ * - Private DNS (DNS over TLS, port 853) is not port 53 and
+ *   is not hijacked: from the TUN it rides the routing rules
+ *   like any TCP connection, chained to the exit unless a
+ *   direct rule matches its resolver, and from a LAN client it
+ *   chains or is blocked by the LAN guard, never direct. The
+ *   resolver then sees the exit address, not the phone, but
+ *   the core resolver and its domestic scoping are bypassed.
+ *   DNS over HTTPS from an app is ordinary HTTPS and has the
+ *   same property. Neither can be told apart from other TLS
+ *   by port alone beyond 853, and blocking 853 outright would
+ *   break Private DNS instead of rerouting it, so it is named
+ *   here rather than silently assumed hijacked.
+ * - IPv6: the dns section sets no queryStrategy, PattNG's
+ *   shape, so AAAA answers ride as the resolvers give them,
+ *   fakedns answers from its default pools, and the LAN
+ *   inbound listens on IPv4 only (CoreManager), so LAN sharing
+ *   has no IPv6 road at all. Whether an AAAA answer is usable
+ *   depends on the TUN capture and the exit, outside this file.
+ */
+// File map: buildDnsSection (servers and hosts), dnsOutbound,
+// buildRules (hijack and resolver roads), hosts map. Pure JSON
+// construction, built once and reused; CoreManager decides where
+// these pieces ride in the serving config and whether routing is
+// active. Nothing here dials, resolves, or reads preferences.
+object DnsConfig {
+
+    /** PattNG's remote DNS default (AppConfig DNS_PROXY). */
+    private const val REMOTE_DNS = "https://8.8.8.8/dns-query"
+
+    /** PattNG's domestic DNS default: the single entry "localhost". */
+    private const val DOMESTIC_DNS = "localhost"
+
+    /**
+     * The "dns" section. Server construction order is PattNG's: the
+     * fakedns server first, the domestic server next, the remote
+     * default last. The fakedns and domestic domain scopes are the
+     * preset's non-blocked domain rules, taken from RoutingRules as
+     * the single source, joined by [manualDomains] (ManualRouting
+     * directDomainScopes, already geo-filtered and private-free).
+     * With routing off and no manual domains there is no fakedns
+     * server and no chosen domestic server: PattNG's
+     * fakeDNS-off shape (see the class doc), plus the private
+     * localhost server below. Manual domains alone bring the
+     * fakedns server and the chosen domestic servers scoped to
+     * them, in either routing state. [privateManualDomains]
+     * (ManualRouting privateDomainScopes) joins the private
+     * localhost scope. [remoteServers] replaces the single
+     * remote default; an empty list falls back to it, never to
+     * no resolver.
+     */
+    // The plain shapes are constants; built once and reused, the
+    // JSON elements are immutable. A manual scope or a chosen
+    // remote server builds fresh, once per serving build.
+    private val dnsSectionActive: JsonObject by lazy { buildDnsSectionUncached(true, emptyList(), listOf(REMOTE_DNS)) }
+    private val dnsSectionOff: JsonObject by lazy { buildDnsSectionUncached(false, emptyList(), listOf(REMOTE_DNS)) }
+    private val rulesActive: JsonArray by lazy { buildRulesUncached(true, false) }
+    private val rulesOff: JsonArray by lazy { buildRulesUncached(false, false) }
+
+    /** Contract: immutable section for the routing state and manual scope; callers must not mutate it. */
+    fun buildDnsSection(
+        routingActive: Boolean,
+        manualDomains: List<String> = emptyList(),
+        remoteServers: List<String> = listOf(REMOTE_DNS),
+        domesticServers: List<String> = listOf(DOMESTIC_DNS),
+        privateManualDomains: List<String> = emptyList(),
+    ): JsonObject =
+        if (manualDomains.isEmpty() && privateManualDomains.isEmpty() &&
+            remoteServers == listOf(REMOTE_DNS) &&
+            domesticServers == listOf(DOMESTIC_DNS)
+        ) {
+            if (routingActive) dnsSectionActive else dnsSectionOff
+        } else {
+            buildDnsSectionUncached(
+                routingActive, manualDomains, remoteServers, domesticServers,
+                privateManualDomains,
+            )
+        }
+
+    // Private and localhost names answered on the phone in
+    // every state. geosite:private joins only while routing
+    // is active, the state where the geo files are proven
+    // present; naming the category with the files missing or
+    // corrupt would refuse the whole config. The reserved
+    // suffix scopes need no geo file and stand routing-off.
+    // Same reserved local scope ManualRouting partitions by:
+    // every suffix here is answered on the phone or not at
+    // all, never leaked to a chosen domestic or remote
+    // resolver. Keep in step with ManualRouting's
+    // PRIVATE_SUFFIXES; a suffix present in one and absent
+    // in the other would scope a manual name to localhost
+    // while the same name from an app leaked remote.
+    private val PRIVATE_LOCAL_DOMAINS = listOf(
+        "domain:localhost", "full:localhost",
+        "domain:local", "domain:internal", "domain:home.arpa",
+        "domain:lan", "domain:home", "domain:corp",
+        "domain:intranet", "domain:localdomain",
+        "domain:onion", "domain:exit",
+    )
+
+    private fun buildDnsSectionUncached(
+        routingActive: Boolean,
+        manualDomains: List<String>,
+        remoteServers: List<String>,
+        domesticServers: List<String> = listOf(DOMESTIC_DNS),
+        privateManualDomains: List<String> = emptyList(),
+    ): JsonObject = buildJsonObject {
+        // Bounded like the manual parser bounds its lists: a
+        // caller handing duplicates or an oversized list can
+        // never multiply server objects in the config.
+        val domestic = domesticServers.distinct()
+            .take(ManualRouting.MAX_DNS_SERVERS)
+            .ifEmpty { listOf(DOMESTIC_DNS) }
+        val remote = remoteServers.distinct()
+            .take(ManualRouting.MAX_DNS_SERVERS)
+            .ifEmpty { listOf(REMOTE_DNS) }
+        // Private names stay out of the fakedns and chosen
+        // domestic scopes and ride the localhost scope below.
+        // ManualRouting already partitions its scopes; the
+        // partition repeats here so a caller handing a private
+        // entry in manualDomains cannot widen either scope.
+        val presetDomains = if (routingActive) {
+            RoutingRules.directDomains()
+                .filter { !ManualRouting.isPrivateDomainScope(it) }
+        } else {
+            emptyList()
+        }
+        val normalManual = manualDomains.filter { !ManualRouting.isPrivateDomainScope(it) }
+        val fakednsDomains = (presetDomains + normalManual).distinct()
+        val privateDomains = (
+            PRIVATE_LOCAL_DOMAINS +
+                (if (routingActive) listOf("geosite:private") else emptyList()) +
+                privateManualDomains +
+                manualDomains.filter { ManualRouting.isPrivateDomainScope(it) }
+            ).distinct()
+        put(
+            "servers",
+            buildJsonArray {
+                if (fakednsDomains.isNotEmpty()) {
+                    add(
+                        buildJsonObject {
+                            put("address", "fakedns")
+                            put("domains", strings(fakednsDomains))
+                        },
+                    )
+                }
+                if (fakednsDomains.isNotEmpty()) {
+                    // Bounded dedupe (audit fix): PattNG emits
+                    // one domestic server object per direct
+                    // domain rule, and the manual scope added
+                    // another set, so a three-server preset
+                    // duplicated every scope. The scopes union
+                    // is the same set of names, so one object
+                    // per domestic server carrying the merged
+                    // scope resolves identically with at most
+                    // MAX_DNS_SERVERS objects. skipFallback on
+                    // every server, finalQuery on the last, so
+                    // a dead first resolver still leaves the
+                    // last one queried and no name falls
+                    // through to the remote road.
+                    domestic.forEachIndexed { serverIndex, server ->
+                        add(
+                            buildJsonObject {
+                                put("address", server)
+                                put("domains", strings(fakednsDomains))
+                                put("skipFallback", true)
+                                if (serverIndex == domestic.lastIndex) {
+                                    put("finalQuery", true)
+                                }
+                                put("tag", "domestic-dns")
+                            },
+                        )
+                    }
+                }
+                // Private and localhost names, answered by
+                // the phone resolver ahead of the remote
+                // road. skipFallback with finalQuery: a name
+                // in this scope never falls through to the
+                // remote servers, so it cannot leak there
+                // when the local answer is empty.
+                add(
+                    buildJsonObject {
+                        put("address", DOMESTIC_DNS)
+                        put("domains", strings(privateDomains))
+                        put("skipFallback", true)
+                        put("finalQuery", true)
+                        put("tag", "domestic-dns")
+                    },
+                )
+                for (server in remote) {
+                    add(JsonPrimitive(server))
+                }
+            },
+        )
+        put("hosts", hosts())
+        put("disableFallbackIfMatch", true)
+        put("serveStale", false)
+        put("enableParallelQuery", false)
+        put("tag", "dns-module")
+    }
+
+    /** The "dns-out" outbound the port-53 hijack rule names: the core's DNS protocol outbound at PattNG's user level. */
+    fun dnsOutbound(): JsonObject = buildJsonObject {
+        put("tag", "dns-out")
+        put("protocol", "dns")
+        put(
+            "settings",
+            buildJsonObject {
+                put("userLevel", 12)
+            },
+        )
+    }
+
+    /**
+     * The DNS routing rules, in the order they ride near the top of
+     * the serving rule list, behind the LAN guard: guest port-53
+     * chained to the exit, the internal port-53 hijack into
+     * dns-out, the domestic
+     * resolver's queries out direct (routing active only), and the
+     * resolver module's upstream queries through the serving outbound.
+     */
+    /**
+     * Contract: immutable rules in serving order, LAN guard ahead
+     * of them in CoreManager. [hasManualDirect] is kept for the
+     * caller's shape; the domestic direct rule stands in every
+     * state now, because the private localhost server does.
+     */
+    fun buildRules(routingActive: Boolean, hasManualDirect: Boolean = false): JsonArray =
+        if (!hasManualDirect) {
+            if (routingActive) rulesActive else rulesOff
+        } else {
+            buildRulesUncached(routingActive, true)
+        }
+
+    private fun buildRulesUncached(routingActive: Boolean, hasManualDirect: Boolean): JsonArray = buildJsonArray {
+        // LAN guest DNS first: chained to the exit, never into
+        // dns-out, so the domestic localhost scope for Iranian
+        // domains can never answer a guest from the phone. The
+        // LAN guard rides ahead of these rules in CoreManager,
+        // so guest DNS to a loopback or reserved resolver is
+        // blocked before this rule can chain it.
+        add(
+            buildJsonObject {
+                put("type", "field")
+                put("outboundTag", "proxy")
+                put("port", "53")
+                put("inboundTag", strings(listOf("socks-lan")))
+            },
+        )
+        add(
+            buildJsonObject {
+                put("type", "field")
+                put("outboundTag", "dns-out")
+                put("port", "53")
+                put("inboundTag", strings(listOf("socks")))
+            },
+        )
+        // The domestic resolver's own queries go direct: the
+        // preset domestic servers while routing is active, the
+        // manual domestic servers whenever manual domains
+        // stand, and the private localhost server in every
+        // state. This is the one deliberate direct DNS road,
+        // scoped to direct and private names only; the remote
+        // resolver below still rides the chain.
+        add(
+            buildJsonObject {
+                put("type", "field")
+                put("outboundTag", "direct")
+                put("inboundTag", strings(listOf("domestic-dns")))
+            },
+        )
+        add(
+            buildJsonObject {
+                put("type", "field")
+                put("outboundTag", "proxy")
+                put("inboundTag", strings(listOf("dns-module")))
+            },
+        )
+    }
+
+    /** PattNG's hardcoded hosts map, verbatim and in its order. */
+    private fun hosts(): JsonObject {
+        val ciscoUmbrella = listOf("208.67.220.220", "208.67.222.222", "2620:119:35::35", "2620:119:53::53")
+        val cloudflare1111 = listOf("1.1.1.1", "1.0.0.1", "2606:4700:4700::1111", "2606:4700:4700::1001")
+        val tencent = listOf("1.12.12.12", "120.53.53.53")
+        return buildJsonObject {
+            put("domain:googleapis.cn", "googleapis.com")
+            put(
+                "dns.alidns.com",
+                strings(listOf("223.5.5.5", "223.6.6.6", "2400:3200::1", "2400:3200:baba::1")),
+            )
+            put("dns.sse.cisco.com", strings(ciscoUmbrella))
+            put("dns.umbrella.com", strings(ciscoUmbrella))
+            put("one.one.one.one", strings(cloudflare1111))
+            put("1dot1dot1dot1.cloudflare-dns.com", strings(cloudflare1111))
+            put(
+                "dns.cloudflare.com",
+                strings(listOf("162.159.61.8", "172.64.41.8", "2a06:98c1:52::8", "2803:f800:53::8")),
+            )
+            put(
+                "cloudflare-dns.com",
+                strings(
+                    listOf(
+                        "104.16.248.249",
+                        "104.16.249.249",
+                        "2606:4700::6810:f8f9",
+                        "2606:4700::6810:f9f9",
+                    ),
+                ),
+            )
+            put("engage.cloudflareclient.com", strings(listOf("162.159.192.1", "2606:4700:d0::a29f:c001")))
+            put("doh.pub", strings(tencent))
+            put("dot.pub", strings(tencent))
+            put(
+                "dns.google",
+                strings(listOf("8.8.8.8", "8.8.4.4", "2001:4860:4860::8888", "2001:4860:4860::8844")),
+            )
+            put("dns.quad9.net", strings(listOf("9.9.9.9", "149.112.112.112", "2620:fe::fe", "2620:fe::9")))
+            put("dns.sb", strings(listOf("45.11.45.11", "185.222.222.222", "2a09::", "2a11::")))
+            put(
+                "common.dot.dns.yandex.net",
+                strings(listOf("77.88.8.8", "77.88.8.1", "2a02:6b8::feed:0ff", "2a02:6b8:0:1::feed:0ff")),
+            )
+        }
+    }
+
+    private fun strings(values: List<String>): JsonArray = buildJsonArray {
+        for (value in values) add(JsonPrimitive(value))
+    }
+}
