@@ -21,7 +21,7 @@
 
 ![Android](https://img.shields.io/badge/ANDROID-10%2B-8BCFFF?style=for-the-badge&logo=android&logoColor=white&labelColor=06070B)
 ![Persian UI](https://img.shields.io/badge/INTERFACE-فارسی_و_چندزبانه-A78BFA?style=for-the-badge&labelColor=06070B)
-![Updates](https://img.shields.io/badge/UPDATES-POMP_NET-38BDF8?style=for-the-badge&labelColor=06070B)
+![به‌روزرسانی](https://img.shields.io/badge/به‌روزرسانی-از_طریق_گیت‌هاب-38BDF8?style=for-the-badge&labelColor=06070B)\n![مخزن](https://img.shields.io/badge/وضعیت-در_حال_توسعه-A78BFA?style=for-the-badge&labelColor=06070B)
 
 </div>
 
@@ -322,5 +322,18 @@ cd Pomp-Vpn-
 **Pomp VPN** · فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال · [⬆️ برگشت به بالا](#pomp-vpn)
 
 </div>
+
+</div>
+
+
+---
+
+<div align="center">
+
+**POMP NET MOHAMMAD · NETWORK · AUTOMATION · DIGITAL ENGINEERING**
+
+[وب‌سایت رسمی](https://pompnet.paroond.ir/) · [کانال](https://t.me/pompnet) · [گروه](https://t.me/pompnett) · [اینستاگرام](https://instagram.com/mohammad_panel_pomp_net) · [یوتیوب](https://youtube.com/@pompnetmohammadofficial_m)
+
+<sub>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</sub>
 
 </div>
