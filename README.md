@@ -128,20 +128,13 @@ background.
 
 </details>
 
-## <a id="support"></a>❤️ Support Me
+## <a id="support"></a>✦ Support POMP NET
 
-WayOut is free and independent, made by one developer. Keeping it
-alive takes a lot of time and effort. If it helped you, please
-consider a donation.
+**Built with care. Continued with your support.**
 
-| Coin | Network | Address |
-|---|---|---|
-| USDT | TRC20 | `TM1af8sE86r61wqwpuicD46EK622FWDnut` |
-| USDT | BEP20 | `0xfbd156D521455C7438BB13112dDaEF7dD172a3e2` |
-| TON (GRAM) | TON | `UQDZaSqKVzSfV3LRy6zYwKjyaM02jKxVDFkvqFw-p4KH7Bp5` |
+Your support helps fund ongoing development, maintenance and a better connection experience. A verified payment-provider link will be published here once it is configured and tested. No unverified payment address is embedded in the app or documentation.
 
-Check the network before sending. Crypto sent on the wrong network
-can be lost for good.
+**Developed by POMP NET MOHAMMAD.**
 
 ## <a id="built-on"></a>🙏 Built on
 
