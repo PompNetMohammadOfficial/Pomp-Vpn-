@@ -976,13 +976,13 @@ object L10n {
             "تغییرات ذخیره‌نشده از بین می‌روند. برای ادامه دوباره «اشتراک‌گذاری گزارش» را بزنید.",
 
         // About and updates
-        "ABOUT WAYOUT" to "دربارهٔ WayOut",
+        "ABOUT WAYOUT" to "دربارهٔ Pomp VPN",
         "PROJECT AND UPDATES" to "پروژه و به‌روزرسانی‌ها",
         "PROVENANCE" to "منشأ و اصالت",
         "Upstream" to "پروژهٔ اصلی",
-        "WayOut, AGPL-3.0-only, source on GitHub" to "WayOut، مجوز AGPL-3.0-only، سورس در GitHub",
+        "WayOut, AGPL-3.0-only, source on GitHub" to "سورس اصلی WayOut · مجوز AGPL-3.0-only · کد در GitHub",
         "Signing identity" to "هویت امضا",
-        "Official WayOut signing key" to "کلید امضای رسمی WayOut",
+        "Official WayOut signing key" to "کلید امضای پروژهٔ اصلی WayOut",
         "Different signing identity" to "هویت امضای متفاوت",
         "Build" to "بیلد",
         "Flag artwork" to "طرح پرچم‌ها",
