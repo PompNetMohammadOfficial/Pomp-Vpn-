@@ -6343,6 +6343,28 @@ class MainActivity : Activity() {
                 aboutExternalIcon(),
             ) { openExternal("https://t.me/pompnet") },
         )
+
+        links.addView(
+            aboutRow(
+                R.drawable.ic_share, "Support",
+                "News, support and feature requests",
+                aboutExternalIcon(),
+            ) { openExternal("https://t.me/NovaTunneli") },
+        )
+        links.addView(
+            aboutRow(
+                R.drawable.ic_share, "POMP NET Community",
+                "News, support and feature requests",
+                aboutExternalIcon(),
+            ) { openExternal("https://t.me/pompnett") },
+        )
+        links.addView(
+            aboutRow(
+                R.drawable.ic_code, "POMP NET Website",
+                "Official website and project information",
+                aboutExternalIcon(),
+            ) { openExternal("https://pompnet.paroond.ir/") },
+        )
         val checkRow = aboutRow(
             R.drawable.ic_system_update, "Check for updates",
             updateStatus ?: "Check GitHub for a newer version",
@@ -6417,7 +6439,7 @@ class MainActivity : Activity() {
                 aboutExternalIcon(),
             ) { openExternal(Provenance.SOURCE_URL) },
         )
-        val forkSigningIdentity = "Independent POMP NET MOHAMMAD build"
+        val forkSigningIdentity = "Independent Pomp VPN build by POMP NET MOHAMMAD"
         passport.addView(
             aboutRow(
                 R.drawable.ic_system_update, "Signing identity",
