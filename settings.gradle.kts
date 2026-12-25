@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "POMP NET MOHAMMAD"
+rootProject.name = "Pomp VPN"
 include(":app")
