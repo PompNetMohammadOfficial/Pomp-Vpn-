@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="t d">
+<title id="t">Pomp VPN</title><desc id="d">نشان سپر شبکه Pomp VPN با حرف P و ضربان اتصال</desc>
+<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#060910"/><stop offset="1" stop-color="#17152b"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eafaff"/><stop offset=".5" stop-color="#70d7ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient><radialGradient id="r"><stop stop-color="#55cfff" stop-opacity=".3"/><stop offset="1" stop-color="#55cfff" stop-opacity="0"/></radialGradient><filter id="f"><feGaussianBlur stdDeviation="18"/></filter></defs>
+<rect width="512" height="512" rx="116" fill="url(#b)"/><circle cx="256" cy="246" r="220" fill="url(#r)"/><circle cx="256" cy="246" r="190" fill="none" stroke="#83dcff" stroke-opacity=".18" stroke-width="3" stroke-dasharray="4 17"/><circle cx="256" cy="246" r="164" fill="none" stroke="#a78bfa" stroke-opacity=".2" stroke-width="3"/>
+<path d="M256 62 397 135v126c0 91-64 154-141 192-77-38-141-101-141-192V135z" fill="#0a1422" stroke="url(#g)" stroke-width="11"/>
+<path d="M194 347V151h79c52 0 83 31 83 79s-31 79-83 79h-41" fill="none" stroke="url(#g)" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m232 309 63-63" stroke="#a78bfa" stroke-width="27" stroke-linecap="round"/>
+<path d="M145 256h42l21-37 29 75 31-58 24 20h76" fill="none" stroke="#f2fbff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="194" cy="151" r="12" fill="#effaff"/><circle cx="356" cy="230" r="12" fill="#a78bfa"/><circle cx="194" cy="347" r="12" fill="#70d7ff"/>
+</svg>
