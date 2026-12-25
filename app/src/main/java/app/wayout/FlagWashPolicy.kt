@@ -23,7 +23,9 @@ import kotlin.math.min
  * Singapore). The flag therefore fits inside the card
  * height at its own aspect, anchored to the trailing end,
  * and melts toward the text through a gradient mask
- * across its own width. Text sits in the start 62% of
+ * across its own width, text side only: top, bottom
+ * and trailing edges stand full (user order
+ * 2026-12-25). Text sits in the start 62% of
  * the card, clear of the fitted flag on phone widths,
  * under at least 60% dark scrim, so normal text keeps
  * its contrast even over a white flag (Japan, Canada).
@@ -59,20 +61,24 @@ object FlagWashPolicy {
      * fitted flag rect, not the whole card, so the melt
      * always spans the flag the user sees.
      */
-    val STOP_POSITIONS = floatArrayOf(0f, 0.45f, 1f)
+    val STOP_POSITIONS = floatArrayOf(0f, 0.16f, 0.38f, 0.65f, 1f)
 
     /**
      * Flag alpha at [STOP_POSITIONS], scaled down on
      * low-density panels. The trailing end stands at
      * full strength on a normal panel: the flag must
      * read as a flag on the dark card, not a tint. The
-     * text-side edge still melts, at 68%, so the fitted
-     * rect has no hard rectangle edge against the card
-     * while the flag itself reads clearly on the dark
-     * surface (user report, 2026-12-25: barely visible).
+     * text-side edge stands at zero and rises on an
+     * eased ramp, so the flag melts into the card with
+     * no hard vertical line where the fitted rect
+     * begins (user report 2026-12-25: the 68% edge read
+     * as a cut rectangle, not a wash). The ramp reaches
+     * near-full by two thirds across, so the flag body
+     * and trailing end stay clearly visible and the
+     * words sit on the cleanest part of the melt.
      */
     fun flagAlphas(densityDpi: Int): FloatArray {
-        val base = floatArrayOf(0.68f, 0.92f, 1f)
+        val base = floatArrayOf(0f, 0.38f, 0.78f, 0.96f, 1f)
         val scale = when {
             densityDpi >= 320 -> 1f
             densityDpi >= 240 -> 0.92f

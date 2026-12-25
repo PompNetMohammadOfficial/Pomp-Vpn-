@@ -243,5 +243,3 @@ version 3. The full text is in the [`LICENSE`](LICENSE) file.
 **WayOut** · seamless connection, one tap · [⬆️ Back to top](#wayout)
 
 </div>
-
-<!-- staging refresh trigger: synchronize latest upstream snapshot -->

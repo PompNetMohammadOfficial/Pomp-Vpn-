@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /**
  * GPS spoofing policy: the reconcile table across every
@@ -288,9 +289,20 @@ class GpsSpoofTest {
             GpsSpoofPolicy.Source.FOLLOW_EXIT,
             GpsSpoofPolicy.sourceOf("follow"),
         )
+        // Garbage is corruption or a newer build's value:
+        // it reads back UNKNOWN, never a guessed
+        // follow-exit, and the reconcile stands down by
+        // name instead of claiming a point nobody chose.
         assertEquals(
-            GpsSpoofPolicy.Source.FOLLOW_EXIT,
+            GpsSpoofPolicy.Source.UNKNOWN,
             GpsSpoofPolicy.sourceOf("garbage"),
+        )
+        assertEquals(
+            GpsSpoofPolicy.Standing.INVALID_SOURCE,
+            GpsSpoofPolicy.decide(
+                follow.copy(source = GpsSpoofPolicy.sourceOf("garbage")),
+                facts(),
+            ).standing,
         )
         assertEquals(
             GpsSpoofPolicy.Source.FOLLOW_EXIT,
@@ -346,6 +358,31 @@ class GpsSpoofTest {
             GpsSpoofPolicy.recoveryNeeded(
                 GpsSpoofPolicy.Journal.NONE, ownedByLiveSession = false,
             ),
+        )
+    }
+
+    @Test
+    fun developerOptionsButtonAsksSettingsToHighlightMockLocation() {
+        val candidates = listOf(
+            File("src/main/java/app/wayout/MainActivity.kt"),
+            File("app/src/main/java/app/wayout/MainActivity.kt"),
+        )
+        val main = candidates.first { it.exists() }.readText()
+        // AOSP Settings highlight road: the preference key
+        // rides both as a top-level extra and inside the
+        // fragment arguments bundle. Vendor Settings that
+        // ignore the internal extras open Developer options
+        // plain, so the fallback order must stand.
+        assertTrue(main.contains("\":settings:fragment_args_key\""))
+        assertTrue(main.contains("\":settings:show_fragment_args\""))
+        assertTrue(main.contains("\"mock_location_app\""))
+        assertTrue(
+            main.contains(
+                "Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS",
+            ),
+        )
+        assertTrue(
+            main.contains("Settings.ACTION_DEVICE_INFO_SETTINGS"),
         )
     }
 }

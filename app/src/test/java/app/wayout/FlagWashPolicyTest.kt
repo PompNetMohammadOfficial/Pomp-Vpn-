@@ -72,11 +72,28 @@ class FlagWashPolicyTest {
         assertEquals(0f, scrim.last(), 0.001f)
         assertTrue(FlagWashPolicy.TEXT_WIDTH_FRACTION <= 0.62f)
         assertTrue(FlagWashPolicy.FLAG_WIDTH_FRACTION in 0.5f..0.65f)
-        // The mask melts at the text-side edge and stands
-        // full at the trailing end.
+        // The mask melts from zero at the text-side edge,
+        // no hard line where the fitted rect begins, and
+        // stands full at the trailing end.
         val alphas = FlagWashPolicy.flagAlphas(320)
-        assertTrue(alphas.first() in 0.6f..0.75f)
+        assertEquals(0f, alphas.first(), 0.001f)
         assertEquals(1f, alphas.last(), 0.001f)
+        assertTrue(alphas[alphas.size - 2] >= 0.9f)
+        for (i in 1 until alphas.size) {
+            assertTrue(alphas[i] > alphas[i - 1])
+            assertTrue(
+                FlagWashPolicy.STOP_POSITIONS[i] >
+                    FlagWashPolicy.STOP_POSITIONS[i - 1],
+            )
+        }
+        // Text side only: no vertical melt stands in the
+        // policy or the view, top and bottom stay full.
+        val policyCandidates = listOf(
+            File("src/main/java/app/wayout/FlagWashPolicy.kt"),
+            File("app/src/main/java/app/wayout/FlagWashPolicy.kt"),
+        )
+        val policy = policyCandidates.first { it.exists() }.readText()
+        assertFalse(policy.contains("VERTICAL_"))
     }
 
     @Test
@@ -133,7 +150,7 @@ class FlagWashPolicyTest {
         )
         val main = mainCandidates.first { it.exists() }.readText()
         val cardBlock = main.substringAfter("val countryPalette")
-            .substringBefore("countryCard.setOnClickListener")
+            .substringBefore("countryCard.setHapticClickListener")
         assertTrue(cardBlock.contains("DesignTokens.ThemeMode.DARK"))
         assertTrue(cardBlock.contains("countryPalette.surfaceContainer"))
         assertTrue(cardBlock.contains("setTextColor(countryPalette.onSurface)"))
@@ -153,14 +170,12 @@ class FlagWashPolicyTest {
         val view = viewCandidates.first { it.exists() }.readText()
         assertFalse(view.contains("darkMode"))
         assertTrue(view.contains("drawBitmap(bitmap, null, dest"))
-        // Chevron exact vertical center: fixed square chip
-        // centered in the centered row, vector centered in
-        // the chip, never a baseline-riding text glyph.
-        assertTrue(cardBlock.contains("Gravity.END or Gravity.CENTER_VERTICAL"))
-        assertTrue(cardBlock.contains("layoutDp(36)"))
-        assertTrue(cardBlock.contains("Gravity.CENTER,"))
-        assertFalse(cardBlock.contains("\"›\""))
-        assertFalse(cardBlock.contains("\"‹\""))
+        // No chevron, chip or spacer over the flag at all
+        // (user order 2026-12-25).
+        assertFalse(cardBlock.contains("countryChevronChip"))
+        assertFalse(cardBlock.contains("countrySpacer"))
+        assertFalse(cardBlock.contains("ic_chevron"))
+        assertFalse(view.contains("VERTICAL_"))
     }
 
     @Test
@@ -221,7 +236,7 @@ class FlagWashPolicyTest {
         // Country row wraps; no MATCH_PARENT height row or
         // spacer stands inside the country card again.
         val cardBlock = main.substringAfter("val countryCard = FrameLayout")
-            .substringBefore("countryCard.setOnClickListener")
+            .substringBefore("countryCard.setHapticClickListener")
         assertTrue(cardBlock.contains("FrameLayout.LayoutParams.WRAP_CONTENT"))
         assertEquals(
             1,
