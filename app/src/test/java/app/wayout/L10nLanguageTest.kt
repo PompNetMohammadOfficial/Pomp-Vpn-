@@ -6,50 +6,23 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * First-launch language invariants: Persian in any variant
- * opens Persian, Russian opens Russian, Simplified Chinese
- * opens Chinese, Traditional Chinese and every other or
- * missing system language open English, and a manual choice
- * wins in every direction over the system language. The
- * fixed tables are complete: Chinese and Russian carry
- * exactly the Persian table's keys.
+ * First-launch language invariant: every fresh install opens
+ * in Persian, independent of the phone's system language.
+ * A manually saved language always wins. The fixed tables
+ * are complete: Chinese and Russian carry exactly the
+ * Persian table's keys.
  */
 class L10nLanguageTest {
     @Test
-    fun firstLaunchPersianSystemOpensPersian() {
+    fun freshInstallAlwaysOpensPersian() {
         assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "fa"))
-    }
-
-    @Test
-    fun firstLaunchPersianVariantsOpenPersian() {
         assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "fa-IR"))
-        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "fa-AF"))
-        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "fa_IR"))
-        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "FA"))
-    }
-
-    @Test
-    fun firstLaunchNonPersianSystemOpensEnglish() {
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "en"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "en-US"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "ar"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, null))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, ""))
-    }
-
-    @Test
-    fun firstLaunchRussianAndSimplifiedChinese() {
-        assertEquals(L10n.RUSSIAN, L10n.resolveLanguage(null, "ru"))
-        assertEquals(L10n.RUSSIAN, L10n.resolveLanguage(null, "ru-RU"))
-        assertEquals(L10n.CHINESE, L10n.resolveLanguage(null, "zh"))
-        assertEquals(L10n.CHINESE, L10n.resolveLanguage(null, "zh-Hans"))
-        assertEquals(L10n.CHINESE, L10n.resolveLanguage(null, "zh-Hans-CN"))
-        assertEquals(L10n.CHINESE, L10n.resolveLanguage(null, "zh-CN"))
-        assertEquals(L10n.CHINESE, L10n.resolveLanguage(null, "zh-SG"))
-        // Traditional Chinese is not claimed: English, honestly.
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "zh-Hant"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "zh-TW"))
-        assertEquals(L10n.ENGLISH, L10n.resolveLanguage(null, "zh-HK"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "en"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "de-DE"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "ru"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, "zh-Hans"))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, null))
+        assertEquals(L10n.PERSIAN, L10n.resolveLanguage(null, ""))
     }
 
     @Test
