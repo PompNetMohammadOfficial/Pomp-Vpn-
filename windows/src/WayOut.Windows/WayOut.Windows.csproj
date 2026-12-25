@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- M2 system proxy and terminal proxy. Windows-only managed APIs
+         (registry) plus WinINET and RAS P/Invoke copied from PattN.
+         EnableWindowsTargeting lets CI cross-compile; running and the
+         M2 gate proof still need a real Windows device. -->
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WayOut.Engine\WayOut.Engine.csproj" />
+    <!-- Windows tests drive internal seams (WFP filter shape,
+         proxy snapshot). Declared here like every other grant,
+         never as an assembly attribute in a source file: the
+         static gate enumerates all grants from the csprojs. -->
+    <InternalsVisibleTo Include="WayOut.Windows.Tests" />
+  </ItemGroup>
+</Project>
