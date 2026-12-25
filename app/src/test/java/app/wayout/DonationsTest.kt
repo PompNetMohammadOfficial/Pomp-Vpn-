@@ -148,13 +148,13 @@ class DonationsTest {
     @Test
     fun donationStringsReadInEveryLanguage() {
         val keys = listOf(
-            "SUPPORT POMP NET",
+            "Support Me",
             "Support",
             "Not now",
             "Please wait a few seconds",
-            "Help us build what comes next",
-            "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience.",
-            "A secure support link will be published soon.",
+            "WayOut needs your love",
+            "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation.",
+            "Donation addresses are coming soon.",
             "Copy address",
             "Address copied",
             "Check the network before sending. Crypto sent on " +
