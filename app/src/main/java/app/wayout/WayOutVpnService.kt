@@ -1819,7 +1819,7 @@ class WayOutVpnService : VpnService() {
             LivingLog.log("TUN", "bypass lan overridden by kill switch, full routes")
         }
         val builder = Builder()
-            .setSession("WayOut")
+            .setSession("Pomp VPN")
             .setMetered(false)
             .setMtu(TUN_MTU)
             .addAddress(TUN_ADDRESS, 30)
@@ -2808,7 +2808,7 @@ class WayOutVpnService : VpnService() {
     /** ZedSecure's channel discipline: low importance, no badge, no vibration, no sound. */
     private fun createNotificationChannel() {
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        val channel = NotificationChannel(CHANNEL_ID, "WayOut", NotificationManager.IMPORTANCE_LOW).apply {
+        val channel = NotificationChannel(CHANNEL_ID, "Pomp VPN", NotificationManager.IMPORTANCE_LOW).apply {
             description = L10n.t("Connection status and live speeds")
             setShowBadge(false)
             enableVibration(false)
@@ -2905,7 +2905,7 @@ class WayOutVpnService : VpnService() {
     private fun publicNotification(word: String): Notification =
         Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_power)
-            .setContentTitle("WayOut")
+            .setContentTitle("Pomp VPN")
             .setContentText(word)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -2938,7 +2938,7 @@ class WayOutVpnService : VpnService() {
                     val word = phaseWord(Engine.phase)
                     val notification = Notification.Builder(this, CHANNEL_ID)
                         .setSmallIcon(R.drawable.ic_stat_power)
-                        .setContentTitle("WayOut")
+                        .setContentTitle("Pomp VPN")
                         .setContentText(word)
                         .setContentIntent(openAppIntent())
                         .setOngoing(true)
@@ -2989,7 +2989,7 @@ class WayOutVpnService : VpnService() {
             Engine.Phase.CONNECTED -> {
                 val speeds = pollSpeeds(expectedGen)
                 val countryName = Engine.exitCountry.takeIf { it.isNotEmpty() }?.let { Countries.nameOf(it) }
-                title = countryName ?: "WayOut"
+                title = countryName ?: "Pomp VPN"
                 text = speeds.first
                 sub = exitSubText(titleIsCountry = countryName != null)
                 bigText = "${speeds.first}\n${speeds.second}"
@@ -3000,7 +3000,7 @@ class WayOutVpnService : VpnService() {
                 ).joinToString("|")
             }
             Engine.Phase.FAILED -> {
-                title = "WayOut"
+                title = "Pomp VPN"
                 val reason = L10n.t(Engine.statusLine.ifBlank { "Failed" })
                 if (Engine.blockingHold) {
                     // Windscribe's blocking failure: say traffic
@@ -3021,7 +3021,7 @@ class WayOutVpnService : VpnService() {
             else -> {
                 // OFF only in the instant before prepare enters ENTRY;
                 // it reads as the first phase, which prepare sets at once.
-                title = "WayOut"
+                title = "Pomp VPN"
                 text = phaseWord(phase)
                 sub = null
                 bigText = null
