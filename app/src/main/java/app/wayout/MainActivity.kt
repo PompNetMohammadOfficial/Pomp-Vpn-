@@ -7644,7 +7644,7 @@ class MainActivity : Activity() {
         panel.addView(sheetTitle("First connection"))
         panel.addView(cappedDialogScroll(TextView(this).apply {
             text = L10n.t(
-                "The first tries can take longer. WayOut tests every way " +
+                "The first tries can take longer. Pomp VPN tests every way " +
                     "to find a way out, then downloads the config list and " +
                     "routing rules through the tunnel. One or two slow or " +
                     "failed first tries are normal.",
@@ -9076,7 +9076,7 @@ class MainActivity : Activity() {
         })
         batteryTexts.addView(TextView(this).apply {
             text = L10n.t(
-                "Android can pause WayOut with the screen off, and the " +
+                "Android can pause Pomp VPN with the screen off, and the " +
                     "local network proxy stops. Set battery use to " +
                     "unrestricted (no restrictions).",
             )
@@ -9474,7 +9474,7 @@ class MainActivity : Activity() {
         modeBody.addView(killSwitchRow)
         val killSwitchNote = TextView(this).apply {
             text = L10n.t(
-                "Blocks other apps' traffic while WayOut searches or has " +
+                "Blocks other apps' traffic while Pomp VPN searches or has " +
                     "failed, until you retry or disconnect. Apps split " +
                     "tunneling leaves out stay direct. Bypass LAN is off " +
                     "while this is on. Captive portal sign-in is blocked " +
@@ -9514,9 +9514,9 @@ class MainActivity : Activity() {
         })
         alwaysOnTexts.addView(TextView(this).apply {
             text = L10n.t(
-                "Android keeps WayOut connected and restarts it after " +
+                "Android keeps Pomp VPN connected and restarts it after " +
                     "reboot. Turn on Always-on VPN and Block connections " +
-                    "without VPN for WayOut in Android VPN settings.",
+                    "without VPN for Pomp VPN in Android VPN settings.",
             )
             textSize = DesignTokens.Type.Detail
             setTextColor(palette.onSurfaceVariant)
@@ -9558,7 +9558,7 @@ class MainActivity : Activity() {
         val lanBody = section(
             "Local network proxy",
             "Other devices on this network, or on your hotspot, can use " +
-                "WayOut as their SOCKS proxy while connected. Tap the share " +
+                "Pomp VPN as their SOCKS proxy while connected. Tap the share " +
                 "button at the top for the QR. Applies on the next connection.",
         )
         fun lanField(hint: String, initial: String, password: Boolean, numeric: Boolean, onChange: (String) -> Unit): EditText =
@@ -9637,7 +9637,7 @@ class MainActivity : Activity() {
                 "Names for the direct sites are resolved by this phone's own DNS, " +
                 "directly; other names are resolved through your connection. The " +
                 "rest goes through your connection. Changes apply on the next " +
-                "connection or exit switch. Limit: WayOut listens on two local " +
+                "connection or exit switch. Limit: Pomp VPN listens on two local " +
                 "SOCKS ports on this phone, ${CoreManager.SOCKS_PORT} for the full " +
                 "connection and ${AetherSupervisor.PORT} for the entry alone, both " +
                 "with no password. Another app that knows a port can dial it " +
@@ -9653,13 +9653,13 @@ class MainActivity : Activity() {
             "A VPN changes where your connection appears to come from. " +
                 "GPS spoofing can also move this phone's GPS location " +
                 "to your exit country while you are connected. " +
-                "Android needs WayOut picked as the mock location " +
+                "Android needs Pomp VPN picked as the mock location " +
                 "app in Developer options.",
         )
         val splitBody = section(
             "Split tunneling",
-            "Choose which apps use WayOut. Changes apply on the next connection. " +
-                "Limit: WayOut listens on two local SOCKS ports on this phone, " +
+            "Choose which apps use Pomp VPN. Changes apply on the next connection. " +
+                "Limit: Pomp VPN listens on two local SOCKS ports on this phone, " +
                 "${CoreManager.SOCKS_PORT} for the full connection and " +
                 "${AetherSupervisor.PORT} for the entry alone, both with no " +
                 "password. Another app that knows a port can use it directly " +
@@ -10091,7 +10091,7 @@ class MainActivity : Activity() {
                 "connection or exit switch. Guests on your local network " +
                 "never use this list, and apps split tunneling leaves " +
                 "out already go direct. The kill switch still blocks " +
-                "traffic while WayOut searches or has failed.",
+                "traffic while Pomp VPN searches or has failed.",
         ))
         val bypassValidation = validationLine()
         fun refreshBypassValidation() {
@@ -10581,10 +10581,10 @@ class MainActivity : Activity() {
         // No coordinate picker, no country presets, no
         // follow controls. Setup status is one line.
         locationBody.addView(manualNote(
-            "While connected, WayOut can report a GPS location in " +
+            "While connected, Pomp VPN can report a GPS location in " +
                 "your exit country. It works only while connected: " +
                 "disconnecting restores your real location. " +
-                "WayOut never reads your real GPS position.",
+                "Pomp VPN never reads your real GPS position.",
         ))
         val gpsStandingLine = validationLine()
         val gpsSetupLine = validationLine()
@@ -10635,7 +10635,7 @@ class MainActivity : Activity() {
             "Limits: every spoofed fix is marked as mock, and some " +
                 "apps refuse mock locations. Wi-Fi and mobile scanning " +
                 "and fused location can still place this phone. " +
-                "Force-stopping WayOut can leave the mock standing " +
+                "Force-stopping Pomp VPN can leave the mock standing " +
                 "until the next open restores it; in an emergency, " +
                 "turn location off in system settings.",
         ).apply { setPadding(0, dp(DesignTokens.Space.S1), 0, 0) })
@@ -10654,8 +10654,8 @@ class MainActivity : Activity() {
                     L10n.t("Now: GPS spoofing stands down in proxy or split tunneling mode.")
                 !saved.enabled -> L10n.t("Now: GPS spoofing is off.")
                 !mockHeld -> L10n.t(
-                    "Now: on, but WayOut is not the mock location app. " +
-                        "Pick WayOut in Developer options.",
+                    "Now: on, but Pomp VPN is not the mock location app. " +
+                        "Pick Pomp VPN in Developer options.",
                 )
                 Engine.phase != Engine.Phase.CONNECTED ->
                     L10n.t("Now: on, waiting for a connection.")
@@ -10666,7 +10666,7 @@ class MainActivity : Activity() {
                 GpsSpoof.standing == GpsSpoofPolicy.Standing.ROLE_REVOKED ->
                     L10n.t(
                         "Now: the mock location role was taken away. " +
-                            "Pick WayOut again in Developer options.",
+                            "Pick Pomp VPN again in Developer options.",
                     )
                 GpsSpoof.standing == GpsSpoofPolicy.Standing.PROVIDER_FAILED ->
                     L10n.t("Now: GPS spoofing failed on this phone. Your real location stands.")
@@ -10674,9 +10674,9 @@ class MainActivity : Activity() {
             }
             gpsStandingLine.setTextColor(palette.onSurfaceVariant)
             gpsSetupLine.text = when {
-                mockHeld -> L10n.t("WayOut is the mock location app. Setup is done.")
+                mockHeld -> L10n.t("Pomp VPN is the mock location app. Setup is done.")
                 GpsSpoof.devOptionsEnabled(this@MainActivity) -> L10n.t(
-                    "Developer options are on. Pick WayOut as the mock location app.",
+                    "Developer options are on. Pick Pomp VPN as the mock location app.",
                 )
                 else -> L10n.t(
                     "Developer options are off. Open About phone and tap Build number 7 times.",
@@ -10700,9 +10700,9 @@ class MainActivity : Activity() {
         }
         fun markBypassNote() {
             bypassNote.text = L10n.t(if (stagedPerAppBypass) {
-                "Selected apps skip WayOut and use your network directly."
+                "Selected apps skip Pomp VPN and use your network directly."
             } else {
-                "Only selected apps use WayOut. Others use your network directly."
+                "Only selected apps use Pomp VPN. Others use your network directly."
             })
         }
         markBypassNote()
@@ -16180,8 +16180,8 @@ class MainActivity : Activity() {
         panel.addView(sheetTitle("Always-on VPN"))
         panel.addView(cappedDialogScroll(TextView(this).apply {
             text = L10n.t(
-                "Android keeps WayOut connected and will restart it. " +
-                    "Turn off Always-on VPN for WayOut in Android VPN " +
+                "Android keeps Pomp VPN connected and will restart it. " +
+                    "Turn off Always-on VPN for Pomp VPN in Android VPN " +
                     "settings to disconnect.",
             )
             textSize = DesignTokens.Type.Body
