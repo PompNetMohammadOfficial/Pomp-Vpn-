@@ -108,8 +108,9 @@ class DonationsTest {
         )
         assertTrue(!main.contains("wayout-donation-qr"))
         val message = main.indexOf(
-            "WayOut is free and independent, made by one " +
-                "developer.",
+            "POMP NET MOHAMMAD is independently developed. " +
+                "Your support helps fund ongoing maintenance, " +
+                "new features and a better experience.",
         )
         val entryLoop = main.indexOf("for (entry in entries) {")
         val caution = main.indexOf(
