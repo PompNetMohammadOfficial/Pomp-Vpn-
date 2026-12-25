@@ -99,7 +99,7 @@ class ProvenanceTest {
             "app/src/main/java/app/wayout/MainActivity.kt",
         ).readText()
         assertTrue(main.contains("PROVENANCE"))
-        assertTrue(main.contains("Provenance.SOURCE_URL"))
+        assertTrue(main.contains("docs/provenance.md"))
         assertTrue(main.contains("Independent Pomp VPN build by POMP NET MOHAMMAD"))
         assertEquals(
             "https://github.com/justVisiting992/WayOut",
