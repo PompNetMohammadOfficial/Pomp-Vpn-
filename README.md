@@ -1,167 +1,275 @@
+<div dir="rtl">
+
 <div align="center">
 
-[English 🇬🇧](README.md) · [<img src="docs/lion-and-sun-flag.svg" width="22" alt="Lion and sun flag"> پارسی](README.fa.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
+**POMP VPN · محصول اختصاصی POMP NET MOHAMMAD**
 
 # Pomp VPN
 
-**Engineered connectivity. Smart, seamless, one tap.**
+**فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال.**
 
-POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over-MASQUE entry chained to your selected proxy exit, with intelligent route handling.
+[🌐 **پورتال رسمی دانلود Pomp VPN**](https://pompnetmohammadofficial.github.io/Pomp-Vpn-/) · [📦 مخزن سورس](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-)
 
-[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
+**Pomp VPN** اپلیکیشن اختصاصی تیم POMP NET MOHAMMAD است؛ با هویت بصری مستقل، رابط فارسی و طراحی تیرهٔ پریمیوم. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
+
+[![POMP NET](https://img.shields.io/badge/POMP_NET-MOHAMMAD-8BCFFF?style=for-the-badge&labelColor=06070B)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
 
-![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-00838F?style=for-the-badge&labelColor=404040)
-![Exit](https://img.shields.io/badge/EXIT-CHAINED_CONFIGS-00C853?style=for-the-badge&labelColor=404040)
-![Checked first](https://img.shields.io/badge/CHECKED--FIRST-THEN_SERVED-7B1FA2?style=for-the-badge&labelColor=404040)
+![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-8BCFFF?style=for-the-badge&labelColor=06070B)
+![Exit](https://img.shields.io/badge/EXIT-CHAINED_CONFIGS-A78BFA?style=for-the-badge&labelColor=06070B)
+![Checked first](https://img.shields.io/badge/SMART_ROUTE-READY-38BDF8?style=for-the-badge&labelColor=06070B)
 
-![Android](https://img.shields.io/badge/Android-arm64--v8a_%2B_armeabi--v7a-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=404040)
-![Languages](https://img.shields.io/badge/LANGUAGES-ENGLISH_%C2%B7_PARSI_%C2%B7_ZH_%C2%B7_RU-1E88E5?style=for-the-badge&labelColor=404040)
-![Updates](https://img.shields.io/badge/UPDATES-VIA_GITHUB-FF9800?style=for-the-badge&labelColor=404040)
+![Android](https://img.shields.io/badge/ANDROID-10%2B-8BCFFF?style=for-the-badge&logo=android&logoColor=white&labelColor=06070B)
+![Persian UI](https://img.shields.io/badge/INTERFACE-فارسی_و_چندزبانه-A78BFA?style=for-the-badge&labelColor=06070B)
+![به‌روزرسانی](https://img.shields.io/badge/به‌روزرسانی-از_طریق_گیت‌هاب-38BDF8?style=for-the-badge&labelColor=06070B)\n![مخزن](https://img.shields.io/badge/وضعیت-در_حال_توسعه-A78BFA?style=for-the-badge&labelColor=06070B)
 
-**[⬇️ Download](#download) · [📸 Screenshots](#screenshots) · [✨ Features](#features) · [🔗 How it works](#how-it-works) · [⚠️ Good to know](#good-to-know) · [❤️ Support](#support) · [🙏 Built on](#built-on)**
+</div>
+
+<div align="center">
+
+**[⬇️ دانلود](#download) · [📸 عکس‌ها](#screenshots) · [✨ امکانات](#features) · [🔗 چطور کار می‌کند](#how-it-works) · [⚠️ دانستنی‌ها](#good-to-know) · [❤️ حمایت](#support) · [🙏 ساخته‌شده بر پایهٔ](#built-on)**
 
 </div>
 
 ---
 
-POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over-MASQUE entry chained to your selected proxy exit, with intelligent route handling.
+اتصال امن و هوشمند، با هویت بصری مستقل POMP NET MOHAMMAD.
 
 > [!IMPORTANT]
-> **Release status: pre-release.** The source and download portal are available, and CI has built debug APKs. A signed public APK is not available yet. Do not treat CI debug artifacts as production releases.
+> **وضعیت انتشار: پیش از انتشار عمومی.** سورس و پورتال آماده‌اند و CI فایل APK آزمایشی ساخته است؛ اما APK رسمیِ امضاشده هنوز منتشر نشده. فایل Debug را نسخهٔ نهایی حساب نکنید.
 
-## <a id="download"></a>⬇️ Download
+## <a id="download"></a>⬇️ دریافت نسخهٔ رسمی
 
-[**POMP NET MOHAMMAD releases and downloads**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
+<sub>تنها نسخه‌ای که در بخش Releases مخزن POMP NET MOHAMMAD منتشر شود، نسخهٔ رسمی این محصول است.</sub>
 
-The branded APK will appear here after the independent signing identity, Android build and release checks are complete. No direct APK is published yet; do not install an upstream APK as an official POMP NET build.
+[**مشاهدهٔ نسخه‌ها و دانلود رسمی**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 
-## <a id="screenshots"></a>📸 Screenshots
+تا پیش از انتشار APK امضاشده و عبور از آزمون‌های نصب و اتصال، فایل دانلود مستقیمی برای نصب عمومی اعلام نمی‌شود.
 
-| Dark | Light | AMOLED | پارسی |
-|:---:|:---:|:---:|:---:|
-POMP NET screenshots will be published after the branded APK is built and captured. Upstream screenshots are not presented as POMP NET product images.
+## <a id="screenshots"></a>📸 عکس‌ها
 
-## <a id="features"></a>✨ Features
+تصاویر نسخهٔ اختصاصی پس از ساخت و ثبت اسکرین‌شات از APK پمپ نت منتشر می‌شوند؛ تصاویر نسخهٔ مبدأ به‌عنوان تصویر محصول پمپ نت استفاده نمی‌شوند.
 
-| | Feature | What it does |
-|:---:|---|---|
-| 🚪 | **Two entry roads** | MASQUE HTTP/2 and HTTP/3 with the STUN opener are tested equally, neither first by right. A road that greets then blackholes flips to the other carrier by itself: list download, config checking, network handover and exit switching included. |
-| 👆 | **One tap connect** | Checked first, then served. Four spare exits stay ready, so a stall or the Next exit button switches at once. The power key answers in the press itself: disconnect reads off at once while teardown runs behind it, and repeated pushes always land on the last one. |
-| 🌍 | **Exit choice** | Automatic, any country found in the list, your saved exits, or your own subscriptions and single configs. Star to save, pin to keep. |
-| 📚 | **Subscriptions** | Add a subscription link or a single config by paste or QR scan. They join Automatic, or rotate inside themselves when selected. |
-| 🛡️ | **VPN or proxy only** | Whole-phone VPN, or just a local SOCKS proxy with no VPN permission. |
-| 🔒 | **Kill switch and always-on** | In VPN mode, traffic is held while searching, rotating or failed, instead of leaking direct. Always-on guidance opens Android VPN settings. Split-tunnel bypass apps stay direct by your choice. |
-| 📶 | **Share on your network** | Other phones on the same Wi-Fi or hotspot join through a QR code. Port and username/password are yours to set. |
-| 🧭 | **Routing and split tunneling** | Iranian and local sites can go direct, ads are blocked, you choose which apps use the tunnel. Bypass LAN lives inside routing. |
-| 💧 | **IP cleanness** | Every exit is scored. The full check list is one tap away: safety score, risk, country, city, organization and ASN. |
-| 🚀 | **Speed test** | Delay, jitter, download and upload through the chain. Light by default, about 18 MB in total, or pick 20, 50, 100 or 500 MB download with half that upload, exact caps, cost stated before Start. The animated gauge draws download and upload as two glowing curves in their legend colors and finishes on DONE with both results on the scale. Closing and reopening the menu keeps a running or finished test. Changing the exit or disconnecting resets it, so old numbers never stand under a new exit. |
-| 📈 | **Live traffic** | Speed and total counters with a graph, right on the main screen. |
-| 🪜 | **Session steps and log** | Every stage of the connection in plain words, and a full log to share when something goes wrong. |
-| 🦁 | **English, پارسی, 简体中文, Русский** | Full Persian translation with Vazirmatn and proper RTL layout, plus Simplified Chinese and Russian written naturally, not word-swapped. First launch follows the phone language. |
-| 🎨 | **Themes** | Dark, light, AMOLED true black, system, seven color accents and Material You. |
-| 📐 | **Responsive layout** | One column on phones. On landscape and tablets the power key sits left, with status, traffic and country in a scrollable right column. Logical heights never shrink to fit; short windows scroll instead of clipping. Rotating keeps open menus, unsaved settings, pasted links, scroll and expansion where they were. |
-| 📣 | **Announcements** | The maintainer can push a one-time message to installed apps from a public file in this repository. It appears once, in your language, after connecting. No new release needed to announce. |
-| 🔄 | **Updates and tile** | Checks GitHub releases, prereleases included, and offers the new APK. A Quick Settings tile connects without opening the app, and long-press opens the main window. |
+## <a id="features"></a>✨ امکانات
 
-## <a id="how-it-works"></a>🔗 How it works
+<table dir="rtl" width="100%">
+<tr>
+<th align="center"></th>
+<th align="right">امکان</th>
+<th align="right">چه کار می‌کند</th>
+</tr>
+<tr>
+<td align="center">🚪</td>
+<td align="right"><b>دو راه ورودی</b></td>
+<td align="right">MASQUE روی HTTP/2 و HTTP/3 با STUN opener برابر امتحان می‌شوند و هیچ‌کدام حق تقدم ندارد. راهی که اول جواب بدهد و بعد سیاه شود، خودش به حامل دیگر می‌رود: دانلود لیست، بررسی کانفیگ‌ها، جابه‌جایی شبکه و تعویض خروجی هم حساب است.</td>
+</tr>
+<tr>
+<td align="center">👆</td>
+<td align="right"><b>اتصال با یک ضربه</b></td>
+<td align="right">اول بررسی، بعد اتصال. چهار خروجی آماده نگه داشته می‌شود تا هنگام گیر کردن اتصال، یا با دکمهٔ خروجی بعدی، جابه‌جایی فوری انجام شود. دکمهٔ روشن و خاموش در همان لحظهٔ فشار جواب می‌دهد: قطع اتصال همان لحظه خاموش دیده می‌شود و جمع‌وجور کردن اتصال پشت صحنه انجام می‌شود، و در فشارهای پیاپی همیشه آخرین فشار برنده است.</td>
+</tr>
+<tr>
+<td align="center">🌍</td>
+<td align="right"><b>انتخاب خروجی</b></td>
+<td align="right">خودکار، هر کشوری که در لیست باشد، خروجی‌های ذخیره‌شده، یا اشتراک‌ها و کانفیگ‌های خودتان. ستاره یعنی ذخیره، سنجاق یعنی ثابت ماندن.</td>
+</tr>
+<tr>
+<td align="center">📚</td>
+<td align="right"><b>اشتراک‌ها</b></td>
+<td align="right">لینک اشتراک یا یک کانفیگ را با چسباندن متن یا اسکن QR اضافه کنید. به مجموعهٔ خودکار اضافه می‌شوند، یا وقتی انتخابشان کنید فقط داخل خودشان می‌چرخند.</td>
+</tr>
+<tr>
+<td align="center">🛡️</td>
+<td align="right"><b>VPN یا فقط پروکسی</b></td>
+<td align="right">یا VPN برای کل گوشی، یا فقط یک پروکسی SOCKS محلی بدون اجازهٔ VPN.</td>
+</tr>
+<tr>
+<td align="center">🔒</td>
+<td align="right"><b>Kill switch و Always-on</b></td>
+<td align="right">در حالت VPN، هنگام جست‌وجو، چرخش خروجی یا خطا، ترافیک نگه داشته می‌شود و مستقیم نشت نمی‌کند. راهنمای Always-on تنظیمات VPN اندروید را باز می‌کند. برنامه‌هایی که خودتان در تفکیک برنامه کنار گذاشته‌اید مستقیم می‌مانند.</td>
+</tr>
+<tr>
+<td align="center">📶</td>
+<td align="right"><b>اشتراک‌گذاری در شبکه</b></td>
+<td align="right">گوشی‌های دیگر روی همان Wi-Fi یا هات‌اسپات با QR از اتصال استفاده می‌کنند. پورت و نام کاربری و رمز دلخواه شماست.</td>
+</tr>
+<tr>
+<td align="center">🧭</td>
+<td align="right"><b>مسیریابی و پروکسی به تفکیک برنامه</b></td>
+<td align="right">سایت‌های ایرانی و محلی می‌توانند مستقیم بروند، تبلیغات بسته می‌شوند و خودتان انتخاب می‌کنید کدام برنامه‌ها از تونل رد شوند. شبکهٔ محلی مستقیم داخل تنظیمات مسیریابی است.</td>
+</tr>
+<tr>
+<td align="center">💧</td>
+<td align="right"><b>تمیزی IP</b></td>
+<td align="right">هر خروجی امتیاز می‌گیرد و فهرست کامل بررسی‌ها با یک ضربه باز می‌شود: امتیاز ایمنی، ریسک، کشور، شهر، سازمان و ASN.</td>
+</tr>
+<tr>
+<td align="center">🚀</td>
+<td align="right"><b>تست سرعت</b></td>
+<td align="right">تأخیر، جیتر، دانلود و آپلود از داخل زنجیره. پیش‌فرض سبک است، در مجموع حدود 18 MB، یا اندازهٔ 20، 50، 100 یا 500 MB دانلود با نصف آن آپلود را انتخاب کنید، با سقف دقیق و هزینهٔ روشن پیش از شروع. گیج متحرک دانلود و آپلود را با دو منحنی درخشان با رنگ‌های راهنما می‌کشد و در پایان با DONE و هر دو نتیجه روی مقیاس تمام می‌شود. بستن و باز کردن منو تست در حال اجرا یا تمام‌شده را نگه می‌دارد. عوض شدن خروجی یا قطع اتصال آن را از نو شروع می‌کند تا عددهای خروجی قبلی زیر اسم خروجی جدید نمانند.</td>
+</tr>
+<tr>
+<td align="center">📈</td>
+<td align="right"><b>ترافیک زنده</b></td>
+<td align="right">شمارندهٔ سرعت و مجموع همراه نمودار، روی صفحهٔ اصلی.</td>
+</tr>
+<tr>
+<td align="center">🪜</td>
+<td align="right"><b>مراحل اتصال و لاگ</b></td>
+<td align="right">هر مرحلهٔ اتصال با زبان ساده نشان داده می‌شود و اگر مشکلی پیش بیاید می‌توانید لاگ کامل را به اشتراک بگذارید.</td>
+</tr>
+<tr>
+<td align="center">🦁</td>
+<td align="right"><b>پارسی، English، 简体中文، Русский</b></td>
+<td align="right">ترجمهٔ کامل پارسی با فونت Vazirmatn و چیدمان درست راست‌به‌چپ، و چینی ساده و روسی با جمله‌بندی طبیعی، نه ترجمهٔ کلمه‌به‌کلمه. در اولین اجرا، زبان گوشی انتخاب می‌شود.</td>
+</tr>
+<tr>
+<td align="center">🎨</td>
+<td align="right"><b>تم‌ها</b></td>
+<td align="right">تیره، روشن، مشکی خالص AMOLED، سیستمی، هفت رنگ و Material You.</td>
+</tr>
+<tr>
+<td align="center">📐</td>
+<td align="right"><b>چیدمان واکنش‌گرا</b></td>
+<td align="right">در گوشی یک ستون است. در حالت افقی و تبلت، دکمهٔ روشن و خاموش سمت چپ است و وضعیت، ترافیک و کشور در ستون سمت راست اسکرول می‌شوند. ارتفاع منطقی بخش‌ها برای جا شدن کوچک نمی‌شود؛ پنجرهٔ کوتاه اسکرول می‌شود، نه اینکه بریده شود. چرخاندن گوشی منوی باز، تنظیمات ذخیره‌نشده، لینک چسبانده‌شده، اسکرول و بخش‌های باز را سر جایشان نگه می‌دارد.</td>
+</tr>
+<tr>
+<td align="center">📣</td>
+<td align="right"><b>اطلاعیه‌ها</b></td>
+<td align="right">نگه‌دارنده می‌تواند از یک فایل عمومی در همین مخزن، پیامی یک‌باره به برنامه‌های نصب‌شده بفرستد. پیام پس از اتصال، یک بار و به زبان شما دیده می‌شود. برای اطلاعیه، نسخهٔ تازه لازم نیست.</td>
+</tr>
+<tr>
+<td align="center">🔄</td>
+<td align="right"><b>به‌روزرسانی و کاشی</b></td>
+<td align="right">برنامه نسخه‌های GitHub را بررسی می‌کند، نسخه‌های آزمایشی هم حساب‌اند، و APK جدید را پیشنهاد می‌دهد. کاشی تنظیمات سریع بدون باز کردن برنامه وصل و قطع می‌کند و با نگه داشتن آن صفحهٔ اصلی باز می‌شود.</td>
+</tr>
+</table>
+
+## <a id="how-it-works"></a>🔗 چطور کار می‌کند
 
 ```mermaid
-flowchart LR
-    A["📱 Your phone"] --> B["🚪 WARP entry<br/>MASQUE HTTP/2 + HTTP/3 STUN"]
-    B --> C["🌍 Exit config<br/>checked, country proven"]
-    C --> D["🌐 Internet"]
+flowchart RL
+    A["📱 گوشی شما"] --> B["🚪 ورودی WARP<br/>MASQUE HTTP/2 + HTTP/3 STUN"]
+    B --> C["🌍 کانفیگ خروجی<br/>بررسی‌شده، کشور ثابت‌شده"]
+    C --> D["🌐 اینترنت"]
 ```
 
-1. **Entry.** Aether opens a WARP tunnel over MASQUE. HTTP/2 and
-   HTTP/3 are tested equally on a fresh network, neither first by
-   right, and the carriers alternate. The HTTP/3 road carries the
-   STUN opener: before the QUIC handshake, two ICE-style STUN
-   binding requests open the UDP flow, so a firewall that drops an
-   unrecognised UDP flow after a dozen packets lets the whole flow
-   through. If a road greets fine and then blackholes, while the
-   config list downloads or while configs are checked, WayOut
-   flips to the other carrier by itself and retries, a bounded
-   number of rounds. The carrier that carried real received
-   traffic leads next time, and a list that downloads whole
-   through the entry counts as that proof. SNI, fingerprint and
-   proven IPv4 or IPv6 gateways adapt per network. The saved WARP
-   identity is kept, so reconnects are fast.
-2. **Exit.** Configs from the built-in list, your subscriptions, or
-   your saved exits are checked through the entry. The first that
-   answers, and proves the chosen country when one is set, becomes
-   the exit.
-3. **Tunnel.** Zeptun carries the phone traffic into the Xray core,
-   which routes it through the exit chained behind the entry. If the
-   exit stalls, a ready spare takes over. A pinned exit is never
-   switched.
+۱. **ورودی.** Aether یک تونل WARP روی MASQUE باز می‌کند. در شبکهٔ تازه
+HTTP/2 و HTTP/3 با STUN opener برابر امتحان می‌شوند و هیچ‌کدام اول نیست. در راه HTTP/3 پیش از
+دست‌دهی QUIC، دو درخواست STUN به سبک ICE جریان UDP را باز می‌کنند تا
+فایروالی که جریان UDP ناشناخته را بعد از چند بسته می‌بندد، کل جریان را
+رد کند. اگر راهی اول سالم جواب بدهد و بعد سیاه شود، چه هنگام دانلود
+لیست کانفیگ‌ها چه هنگام بررسی کانفیگ‌ها، WayOut خودش به حامل دیگر
+می‌رود و دوباره امتحان می‌کند، با تعداد دور محدود. راهی که ترافیک
+دریافتی واقعی رد کرده باشد دفعهٔ بعد اول می‌آید و لیستی که کامل از
+داخل ورودی دانلود شود همین اثبات حساب می‌شود. SNI و اثر انگشت و
+دروازه‌های ثابت‌شدهٔ IPv4 و IPv6 برای هر شبکه وفق داده می‌شوند.
+هویت ذخیره‌شدهٔ WARP می‌ماند، برای همین اتصال دوباره سریع است.
 
-The config list is fetched through the tunnel and cached on the
-phone, so a stale list still connects and refreshes in the
-background.
+۲. **خروجی.** کانفیگ‌های لیست داخلی، اشتراک‌های شما یا خروجی‌های
+ذخیره‌شده از داخل ورودی بررسی می‌شوند. اولین کانفیگی که جواب بدهد و
+کشور انتخاب‌شده را ثابت کند، خروجی می‌شود.
 
-## <a id="good-to-know"></a>⚠️ Good to know
+۳. **تونل.** Zeptun ترافیک گوشی را به هستهٔ Xray می‌رساند و هسته آن
+را از خروجیِ زنجیره‌شده پشت ورودی رد می‌کند. اگر خروجی گیر کند، یک
+خروجی آماده جایش را می‌گیرد. خروجی سنجاق‌شده هیچ‌وقت عوض نمی‌شود.
+
+لیست کانفیگ‌ها از داخل تونل گرفته و روی گوشی ذخیره می‌شود، پس لیست
+قدیمی هم وصل می‌شود و در پس‌زمینه تازه می‌شود.
+
+## <a id="good-to-know"></a>⚠️ دانستنی‌ها
 
 > [!WARNING]
-> Local network sharing is off by default. Turn it on in Settings
-> when other devices should use the connection; it then listens on
-> port 11080 while connected, with no password until you set one.
-> Anyone on the same Wi-Fi or hotspot who knows the address can use
-> it. Blank username and password means open, so set a password on
-> networks you do not trust.
+> اشتراک‌گذاری در شبکهٔ محلی به‌صورت پیش‌فرض خاموش است. وقتی
+> دستگاه‌های دیگر باید از اتصال استفاده کنند، در تنظیمات روشنش
+> کنید؛ آن‌وقت هنگام اتصال روی پورت 11080 گوش می‌دهد و تا وقتی
+> خودتان رمز نگذارید، بدون رمز است. هر کسی روی همان Wi-Fi یا
+> هات‌اسپات که نشانی را بداند می‌تواند از آن استفاده کند. خالی
+> یعنی بدون رمز، پس در شبکه‌هایی که به آن‌ها اعتماد ندارید رمز
+> بگذارید.
 
 <details>
-<summary><b>Ports and routing, the fine print</b></summary>
+<summary><b>پورت‌ها و مسیریابی، جزئیات ریز</b></summary>
 
 <br>
 
-- While connected, two SOCKS ports listen on the phone itself: 11079
-  for the full connection and 10819 for the WARP entry alone, both
-  with no password. They stay on the device, but another app that
-  knows a port can dial it and skip your routing and split tunneling
-  choices.
-- With routing on, Iranian and local sites and addresses go direct,
-  BitTorrent goes direct, ads and UDP to port 443 are blocked, and
-  names for direct sites are resolved by the phone's own DNS.
-  Everything else is resolved and carried through the chain.
+- هنگام اتصال، دو پورت SOCKS روی خود گوشی گوش می‌دهند: 11079 برای
+  اتصال کامل و 10819 فقط برای ورودی WARP، هر دو بدون رمز. از گوشی
+  بیرون نمی‌روند، ولی برنامهٔ دیگری که پورت را بداند می‌تواند مستقیم
+  به آن وصل شود و از مسیریابی و تفکیک برنامه رد شود.
+- با مسیریابی روشن، سایت‌ها و نشانی‌های ایرانی و محلی مستقیم
+  می‌روند، BitTorrent مستقیم می‌رود، تبلیغات و UDP روی پورت 443
+  بسته می‌شوند و نام سایت‌های مستقیم با DNS خود گوشی حل می‌شود.
+  بقیه از داخل زنجیره حل و حمل می‌شوند.
 
 </details>
 
-## <a id="support"></a>✦ Support POMP NET
+## <a id="support"></a>✦ حمایت از توسعهٔ POMP NET
 
-**Built with care. Continued with your support.**
+**ساخته‌شده با دقت؛ ادامه‌دار با حمایت شما.**
 
-Your support helps fund ongoing development, maintenance and a better connection experience. A verified payment-provider link will be published here once it is configured and tested. No unverified payment address is embedded in the app or documentation.
+اگر این برنامه برایتان مفید بوده، حمایت شما به توسعهٔ قابلیت‌های تازه، نگهداری سرورها و بهترشدن تجربهٔ اتصال کمک می‌کند.
 
-**Developed by POMP NET MOHAMMAD.**
+<sub>درگاه امن حمایت مالی پس از راه‌اندازی و تأیید نهایی، فقط از همین صفحه معرفی می‌شود. هیچ شماره کارت یا نشانی پرداخت تأییدنشده‌ای در نسخهٔ برنامه قرار نمی‌گیرد.</sub>
 
-## <a id="built-on"></a>🙏 Built on
+**کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD**
 
-WayOut stands on proven work by others, copied and adapted with
-credit:
+## <a id="built-on"></a>🙏 سپاس و اعتبار فنی
 
-| Project | What WayOut takes from it |
-|---|---|
-| [PattNG](https://github.com/patterniha/PattNG) by patterniha | Tunnel methods, config checking, routing and DNS system |
-| [Aether](https://github.com/CluvexStudio/Aether) by CluvexStudio, in patterniha's fork | The WARP MASQUE entry |
-| [AndroidLibXrayLite](https://github.com/patterniha/AndroidLibXrayLite) with the Xray core | The proxy engine |
-| [Zeptun](https://github.com/Noisemux/Zeptun) by Noisemux | The TUN layer, hev-socks5-tunnel as fallback |
-| [Bettbox](https://github.com/appshubcc/Bettbox) | IP cleanness and the speed test design |
-| Mullvad's TunnelMonitor | The stall watcher |
-| Windscribe | The haptics, kill switch and always-on model |
+این نسخه بر پایهٔ پروژهٔ متن‌باز upstream توسعه یافته است. مجوز AGPL-3.0-only، اعلان‌های حق نشر و اعتبار تمام پروژه‌ها و کتابخانه‌های زیر حفظ می‌شوند:
 
-Bundled components are fetched at build time at pinned versions:
-AndroidLibXrayLite v26.12.20, Aether v2.5.4, Zeptun v1.1.3 and
-hev-socks5-tunnel 2.20.0 (hev-r6). The QR scanner uses AndroidX
-CameraX 1.5.3 and ZXing core 3.5.4, and the fonts are Vazirmatn
-and Rajdhani. Their license texts are in the
-[`licenses/`](licenses/) folder.
+<table dir="rtl" width="100%">
+<tr>
+<th align="right">پروژه</th>
+<th align="right">نقش فنی در این نسخه</th>
+</tr>
+<tr>
+<td align="right"><a href="https://github.com/patterniha/PattNG">PattNG</a> از patterniha</td>
+<td align="right">روش‌های تونل، بررسی کانفیگ، مسیریابی و DNS</td>
+</tr>
+<tr>
+<td align="right"><a href="https://github.com/CluvexStudio/Aether">Aether</a> از CluvexStudio، در فورک patterniha</td>
+<td align="right">ورودی WARP روی MASQUE</td>
+</tr>
+<tr>
+<td align="right"><a href="https://github.com/patterniha/AndroidLibXrayLite">AndroidLibXrayLite</a> همراه هستهٔ Xray</td>
+<td align="right">موتور پروکسی</td>
+</tr>
+<tr>
+<td align="right"><a href="https://github.com/Noisemux/Zeptun">Zeptun</a> از Noisemux</td>
+<td align="right">لایهٔ TUN، با hev-socks5-tunnel به‌عنوان جایگزین</td>
+</tr>
+<tr>
+<td align="right"><a href="https://github.com/appshubcc/Bettbox">Bettbox</a></td>
+<td align="right">تمیزی IP و طراحی تست سرعت</td>
+</tr>
+<tr>
+<td align="right">TunnelMonitor از Mullvad</td>
+<td align="right">نگهبان گیر کردن اتصال</td>
+</tr>
+<tr>
+<td align="right">Windscribe</td>
+<td align="right">لرزش‌ها، مدل Kill switch و Always-on</td>
+</tr>
+</table>
 
-## 🔨 Build from source
+اجزای همراه هنگام ساخت با نسخه‌های ثابت گرفته می‌شوند:
 
-You need JDK 17 and the Android SDK (platform 35, build-tools
-35.0.0). The Gradle wrapper is committed, so no Gradle install is
-needed.
+- AndroidLibXrayLite نسخهٔ v26.12.20
+- Aether نسخهٔ v2.5.4
+- Zeptun نسخهٔ v1.1.3
+- hev-socks5-tunnel نسخهٔ 2.20.0 (hev-r6)
+- اسکنر QR با AndroidX CameraX نسخهٔ 1.5.3 و ZXing core نسخهٔ 3.5.4
+- فونت‌های Vazirmatn و Rajdhani
+
+متن مجوزهایشان در پوشهٔ [`licenses/`](licenses/) است.
+
+## 🔨 ساخت از سورس
+
+به JDK 17 و Android SDK (پلتفرم 35 و build-tools 35.0.0) نیاز
+دارید. Gradle wrapper داخل مخزن است و نیازی به نصب Gradle نیست.
+
+<div dir="ltr">
 
 ```sh
 git clone --branch pompnet-branding https://github.com/PompNetMohammadOfficial/Pomp-Vpn-.git
@@ -170,42 +278,62 @@ cd Pomp-Vpn-
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-`scripts/fetch-cores.sh` downloads the pinned native cores listed
-in [`scripts/pins.env`](scripts/pins.env), checks each one against
-its sha256 pin, and places them where the build expects them:
-`app/libs/libv2ray.aar` for AndroidLibXrayLite, and
-`libaether.so`, `libzeptun.so`, `libzeptun-jni.so` and
-`libhev-socks5-tunnel.so` under
-`app/src/main/jniLibs/arm64-v8a/` and
-`app/src/main/jniLibs/armeabi-v7a/`. It also downloads the current
-Collector exit list into `app/src/main/assets/mixed_seed.txt`, the
-built-in seed list a fresh install falls back to when its first
-list download fails. Those files are gitignored and
-never committed. The same script runs in CI, so a local build and
-the GitHub Actions build bundle the exact same cores. The debug
-APKs land at `app/build/outputs/apk/debug/`, one per ABI. Release
-builds are signed in GitHub Actions only; a local release build
-without the keystore stays unsigned on purpose.
+</div>
 
-## 📚 Project documentation
+اسکریپت `scripts/fetch-cores.sh` هسته‌های بومی ثابت‌شده در
+[`scripts/pins.env`](scripts/pins.env) را دانلود می‌کند، هرکدام را
+با sha256 ثابت‌شده‌اش بررسی می‌کند و سر جایشان می‌گذارد:
 
-- [Contribution guide](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
-- [Changelog](CHANGELOG.md)
-- [Source provenance and project status](docs/provenance.md)
-- [Android build guide (Persian)](docs/BUILD-ANDROID-FA.md)
-- [Release signing guide (Persian)](docs/RELEASE-SIGNING-FA.md)
-- [Project status (Persian)](docs/PROJECT-STATUS-FA.md)
+- `app/libs/libv2ray.aar` برای AndroidLibXrayLite
+- `libaether.so` و `libzeptun.so` و `libzeptun-jni.so` و
+  `libhev-socks5-tunnel.so` در `app/src/main/jniLibs/arm64-v8a/` و
+  `app/src/main/jniLibs/armeabi-v7a/`
+- `app/src/main/assets/mixed_seed.txt` برای فهرست فعلی خروجی‌های
+  Collector؛ همان فهرست داخلی‌ای که نصب تازه وقتی اولین دانلود
+  فهرستش نشد به آن برمی‌گردد
 
-## 📄 License
+این فایل‌ها در gitignore هستند
+و هیچ‌وقت commit نمی‌شوند. همین اسکریپت در CI هم اجرا می‌شود، پس
+ساخت محلی و ساخت GitHub Actions دقیقاً همان هسته‌ها را همراه
+دارند. APKهای دیباگ در `app/build/outputs/apk/debug/`، برای هر معماری یکی،
+ساخته می‌شود. ساخت نسخهٔ رسمی فقط در GitHub Actions امضا می‌شود و
+ساخت محلی بدون keystore عمداً بدون امضا می‌ماند.
 
-The upstream WayOut code is distributed under the GNU Affero General Public License
-version 3 (AGPL-3.0-only). This repository preserves the upstream license,
-copyright and third-party notices. Pomp VPN is a separately branded downstream
-fork; see [NOTICE](NOTICE), [FORKING.md](FORKING.md) and [licenses/](licenses/).
+## 📚 راهنماها و مستندات پروژه
+
+- [وضعیت واقعی پروژه و آزمون‌ها](docs/PROJECT-STATUS-FA.md)
+- [راهنمای ساخت اندروید](docs/BUILD-ANDROID-FA.md)
+- [راهنمای ساخت و امضای نسخهٔ رسمی](docs/RELEASE-SIGNING-FA.md)
+- [تاریخچهٔ تغییرات](CHANGELOG.md)
+- [راهنمای مشارکت](CONTRIBUTING.md)
+- [سیاست امنیت و گزارش آسیب‌پذیری](SECURITY.md)
+- [منشأ سورس و اعتبار فنی](docs/provenance.md)
+
+## 📄 مجوز
+
+کد بالادستی WayOut با مجوز
+<bdi>GNU Affero General Public License</bdi> نسخهٔ ۳ (AGPL-3.0-only)
+منتشر شده است. این مخزن یک فورک با برند مستقل Pomp VPN است و اعلان‌های
+حق نشر، مجوزها و اعتبار کتابخانه‌های ثالث را حفظ می‌کند. جزئیات در
+[NOTICE](NOTICE)، [FORKING.md](FORKING.md) و پوشهٔ [licenses/](licenses/) آمده است.
 
 <div align="center">
 
-**Pomp VPN** · engineered connectivity by POMP NET MOHAMMAD · [⬆️ Back to top](#pomp-vpn)
+**Pomp VPN** · فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال · [⬆️ برگشت به بالا](#pomp-vpn)
+
+</div>
+
+</div>
+
+
+---
+
+<div align="center">
+
+**POMP NET MOHAMMAD · NETWORK · AUTOMATION · DIGITAL ENGINEERING**
+
+[وب‌سایت رسمی](https://pompnet.paroond.ir/) · [کانال](https://t.me/pompnet) · [گروه](https://t.me/pompnett) · [اینستاگرام](https://instagram.com/mohammad_panel_pomp_net) · [یوتیوب](https://youtube.com/@pompnetmohammadofficial_m)
+
+<sub>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</sub>
 
 </div>
