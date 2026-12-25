@@ -320,17 +320,17 @@ object DesignTokens {
     )
 
     private fun obsidianPalette(): Palette = paletteOf(
-        primary = 0xFF10E59B.toInt(), onPrimary = 0xFF04140D.toInt(),
-        primaryContainer = stateLayer(0xFF131926.toInt(), 0xFF10E59B.toInt(), 0.12f),
-        onPrimaryContainer = 0xFF10E59B.toInt(),
-        secondaryContainer = 0xFF1B2436.toInt(), onSecondaryContainer = 0xFFF1F5F9.toInt(),
-        surface = 0xFF0B0F17.toInt(), surfaceContainerLow = 0xFF0F141F.toInt(),
-        surfaceContainer = 0xFF131926.toInt(), surfaceContainerHigh = 0xFF1B2436.toInt(),
+        primary = 0xFF8BCFFF.toInt(), onPrimary = 0xFF06101A.toInt(),
+        primaryContainer = stateLayer(0xFF0D1420.toInt(), 0xFF8BCFFF.toInt(), 0.16f),
+        onPrimaryContainer = 0xFF8BCFFF.toInt(),
+        secondaryContainer = 0xFF171426.toInt(), onSecondaryContainer = 0xFFF1EEFF.toInt(),
+        surface = 0xFF06070B.toInt(), surfaceContainerLow = 0xFF07080C.toInt(),
+        surfaceContainer = 0xFF0D111B.toInt(), surfaceContainerHigh = 0xFF151B29.toInt(),
         onSurface = 0xFFF1F5F9.toInt(), onSurfaceVariant = 0xFF94A3B8.toInt(),
         outline = 0xFF475569.toInt(), outlineVariant = 0xFF253247.toInt(),
         dark = true, error = 0xFFF43F5E.toInt(),
-        secondary = 0xFF38BDF8.toInt(), onSecondary = 0xFF04121F.toInt(),
-        tertiary = 0xFFA78BFA.toInt(), onTertiary = 0xFF150A2E.toInt(),
+        secondary = 0xFFA78BFA.toInt(), onSecondary = 0xFF160D2A.toInt(),
+        tertiary = 0xFF38BDF8.toInt(), onTertiary = 0xFF04121F.toInt(),
     )
 
     private fun daylightPalette(): Palette = paletteOf(
@@ -355,17 +355,17 @@ object DesignTokens {
         // True black canvas and cards; the hairline border alone
         // separates a card from the void. Only raised chips lift
         // off black, barely.
-        primary = 0xFF00FFA6.toInt(), onPrimary = 0xFF04140D.toInt(),
-        primaryContainer = stateLayer(0xFF000000.toInt(), 0xFF00FFA6.toInt(), 0.12f),
-        onPrimaryContainer = 0xFF00FFA6.toInt(),
-        secondaryContainer = 0xFF0B0F16.toInt(), onSecondaryContainer = 0xFFFFFFFF.toInt(),
+        primary = 0xFF8BCFFF.toInt(), onPrimary = 0xFF06101A.toInt(),
+        primaryContainer = stateLayer(0xFF000000.toInt(), 0xFF8BCFFF.toInt(), 0.16f),
+        onPrimaryContainer = 0xFF8BCFFF.toInt(),
+        secondaryContainer = 0xFF100D1A.toInt(), onSecondaryContainer = 0xFFFFFFFF.toInt(),
         surface = 0xFF000000.toInt(), surfaceContainerLow = 0xFF000000.toInt(),
-        surfaceContainer = 0xFF000000.toInt(), surfaceContainerHigh = 0xFF0B0F16.toInt(),
+        surfaceContainer = 0xFF000000.toInt(), surfaceContainerHigh = 0xFF0D111B.toInt(),
         onSurface = 0xFFFFFFFF.toInt(), onSurfaceVariant = 0xFFB4C5D8.toInt(),
         outline = 0xFF52667C.toInt(), outlineVariant = 0xFF1E2A3D.toInt(),
         dark = true, error = 0xFFFF4D6D.toInt(),
-        secondary = 0xFF38BDF8.toInt(), onSecondary = 0xFF04121F.toInt(),
-        tertiary = 0xFFC4B5FD.toInt(), onTertiary = 0xFF150A2E.toInt(),
+        secondary = 0xFFA78BFA.toInt(), onSecondary = 0xFF160D2A.toInt(),
+        tertiary = 0xFF38BDF8.toInt(), onTertiary = 0xFF04121F.toInt(),
     )
 
 
@@ -397,7 +397,7 @@ object DesignTokens {
         internal val tertiarySat: Float,
         internal val neutralHue: Float,
     ) {
-        DEFAULT("default", "Default", 160f, 87f, 199f, 89f, 258f, 90f, 222f),
+        DEFAULT("default", "POMP NET", 202f, 100f, 258f, 90f, 190f, 85f, 220f),
         OCEAN("ocean", "Ocean teal", 190f, 90f, 215f, 80f, 160f, 75f, 210f),
         VIOLET("violet", "Violet nebula", 265f, 85f, 320f, 75f, 210f, 85f, 260f),
         SUNSET("sunset", "Sunset copper", 18f, 90f, 350f, 80f, 42f, 95f, 25f),
