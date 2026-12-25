@@ -36,13 +36,71 @@
 }
 @media(min-width:801px){.mobile-dock{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+
+/* POMP NET signature redesign — obsidian / ice / violet */
+:root{--bg:#05070c;--surface:#0b111c;--surface2:#101a29;--line:#25364c;--text:#f2f7ff;--muted:#9aabc1;--ice:#8bcfff;--violet:#a78bfa;--mint:#78e3c0;--gold:#e8c879;--radius:26px;--shadow:0 28px 90px #000b}
+body{background-color:#05070c;background-image:radial-gradient(ellipse at 50% -18%,#244b6c66 0,transparent 42%),radial-gradient(ellipse at 100% 42%,#39266a26 0,transparent 35%),radial-gradient(ellipse at 0% 82%,#123d5320 0,transparent 38%),linear-gradient(180deg,#05070c,#070a11 55%,#05070c);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.17;background-image:linear-gradient(#8bcfff0a 1px,transparent 1px),linear-gradient(90deg,#8bcfff0a 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(to bottom,#000,transparent 75%)}
+.nav{background:#070a10d9;border-bottom:1px solid #8bcfff22;box-shadow:0 8px 36px #0005}
+.navin{height:78px}.brand{gap:13px;letter-spacing:1.6px}.brand img{width:43px;height:43px;padding:5px;background:linear-gradient(145deg,#8bcfff18,#a78bfa18);border:1px solid #8bcfff35;border-radius:14px;box-shadow:0 0 24px #8bcfff1c}.brand small{font-size:8px;letter-spacing:2.1px;color:#8da5bf}
+.navlinks{gap:25px;font-size:11px}.navlinks a{position:relative;padding:8px 0}.navlinks a:after{content:"";position:absolute;bottom:0;right:0;width:0;height:1px;background:var(--ice);transition:width .25s}.navlinks a:hover:after{width:100%}
+.navcta,.btn{border-radius:14px;letter-spacing:.1px}.navcta{background:linear-gradient(120deg,#8bcfff,#b6a1ff);box-shadow:0 0 28px #8bcfff22}
+.hero{min-height:640px;padding-top:92px;padding-bottom:75px;gap:60px}
+.hero:before{content:"";position:absolute;top:11%;right:4%;width:48%;height:70%;border:1px solid #8bcfff0b;border-radius:50%;filter:blur(1px);pointer-events:none}
+.eyebrow{border-color:#8bcfff35;background:linear-gradient(90deg,#8bcfff12,#a78bfa0c);color:#a7e0ff;padding:8px 14px;box-shadow:inset 0 0 18px #8bcfff08}
+.eyebrow i{box-shadow:0 0 8px var(--mint),0 0 20px #78e3c0aa}
+h1{font-size:clamp(48px,7.4vw,86px);letter-spacing:-2.8px;font-weight:950;margin:25px 0 19px}
+.gradient{background-image:linear-gradient(100deg,#fff 0%,#a8e1ff 37%,#a99bff 72%,#e0d4ff 100%);filter:drop-shadow(0 8px 30px #8bcfff1c)}
+.lead{font-size:14px;max-width:550px;color:#a6b6cb;line-height:2.35}
+.heroactions{margin-top:32px;gap:13px}.btn{padding:13px 20px}.primary{background:linear-gradient(115deg,#8bcfff 0%,#b4a0ff 100%);box-shadow:0 10px 32px #8bcfff26;color:#07101a}
+.btn:not(.primary){background:#ffffff06;border-color:#8bcfff35;color:#d9eaff}.btn:not(.primary):hover{background:#8bcfff12;border-color:#8bcfff77}
+.heroNote{color:#8196b0;font-size:10px;letter-spacing:.2px}
+.visual{min-height:420px}.halo{width:350px;height:350px;border-color:#8bcfff38;box-shadow:0 0 100px #8bcfff16,inset 0 0 90px #a78bfa12,0 0 180px #a78bfa0b}
+.halo:before{border-color:#a78bfa5c}.halo:after{border-color:#8bcfff55}
+.appicon{width:194px;height:194px;border-radius:48px;padding:8px;background:linear-gradient(145deg,#111e30,#0a0f1b);border:1px solid #8bcfff55;box-shadow:0 30px 90px #000b,0 0 55px #8bcfff22,0 0 100px #a78bfa16}
+.float{background:linear-gradient(145deg,#111d2deF,#0a101beF);border-color:#8bcfff38;border-radius:16px;box-shadow:0 20px 55px #0008,0 0 28px #8bcfff0b;padding:13px 17px}
+.float b{letter-spacing:1px;color:#c6eaff;font-size:12px}
+.f1{top:48px;right:-5px}.f2{bottom:50px;left:-5px}.f3{bottom:8px;right:45px}
+.heartbeat{max-width:450px;height:52px;border-color:#ff173d48;background:linear-gradient(90deg,#ff092f12,transparent 80%);box-shadow:inset 0 0 30px #ff092f0d,0 0 30px #ff092f0a}
+.section{padding-top:76px;padding-bottom:76px}
+.sectionhead{margin-bottom:32px}.kicker{letter-spacing:2.6px;color:#b9a5ff;font-size:9px}
+.section h2{font-size:clamp(27px,4vw,40px);font-weight:900;letter-spacing:-.7px}
+.sectionhead p{font-size:12px;color:#9aabc1;max-width:660px}
+#download{position:relative}#download:before{content:"";position:absolute;inset:8% -4vw 0;background:radial-gradient(ellipse at 50% 40%,#8bcfff0a,transparent 62%);pointer-events:none}
+.downloadbox{border-radius:30px;border:1px solid #8bcfff55;background:linear-gradient(135deg,#102239f2 0%,#0b111cf5 52%,#17132af2 100%);box-shadow:0 30px 100px #0009,0 0 65px #8bcfff0d,inset 0 1px #ffffff12;padding:34px}
+.downloadbox:after{width:350px;height:350px;background:radial-gradient(circle,#8bcfff12,transparent 68%);left:-120px;top:-150px}
+.downloadtop h2{font-size:25px;margin:6px 0}.downloadtop p{font-size:11px}.state{border-color:#e8c87966;background:#e8c87912;padding:7px 13px}
+.releaseempty{border:1px dashed #8bcfff55;background:#07101b88;border-radius:18px;padding:24px;color:#b0bfd1;line-height:2.2}
+.releasecard{background:#07101bd9;border:1px solid #8bcfff28;border-radius:20px;padding:20px}
+.assetrow a{background:linear-gradient(110deg,#8bcfff,#b6a1ff);color:#06101a;padding:8px 13px;border-radius:10px}
+.featuregrid{gap:15px}
+.feature{position:relative;overflow:hidden;border-radius:21px;padding:23px;background:linear-gradient(145deg,#111b2b 0%,#090e17 82%);border:1px solid #263b53;min-height:165px;box-shadow:0 12px 35px #0003;transition:transform .28s,border-color .28s,box-shadow .28s}
+.feature:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,#8bcfff13,transparent 48%);opacity:.7;pointer-events:none}
+.feature:after{content:"";position:absolute;top:0;right:22px;width:42px;height:2px;background:linear-gradient(90deg,#8bcfff,#a78bfa);opacity:.75}
+.feature:hover{transform:translateY(-5px);border-color:#8bcfff70;box-shadow:0 20px 50px #0007,0 0 28px #8bcfff0c}
+.feature .symbol{font-size:23px;color:#9bdcff;filter:drop-shadow(0 0 12px #8bcfff55)}
+.feature h3{font-size:13px;position:relative}.feature p{font-size:10px;color:#9eafc5;position:relative}
+.step,.compat>div,details,.linkcard{background:linear-gradient(145deg,#101a29,#090e17);border-color:#293c54;box-shadow:0 12px 35px #0003}
+.step{border-radius:20px;padding:23px}.step:before{color:#9edbff;text-shadow:0 0 22px #8bcfff33}
+.compat>div{border-radius:18px}.compat strong{color:#d8eaff}
+.notice{border-right-color:#e8c879;background:linear-gradient(90deg,#e8c87908,#e8c87912);border-radius:12px}
+details{border-radius:17px;padding:16px 19px;transition:border-color .2s}details[open]{border-color:#8bcfff55}summary{color:#e2edfb}details p{color:#9eafc5}
+.linkgrid{gap:12px}.linkcard{position:relative;overflow:hidden;border-radius:18px;padding:18px;transition:.25s}.linkcard:after{content:"↗";position:absolute;left:15px;top:13px;color:#8bcfff;font-size:13px;opacity:.6}.linkcard:hover{transform:translateY(-4px);border-color:#8bcfff70;background:linear-gradient(145deg,#14263a,#0b111c);box-shadow:0 18px 40px #0007}.linkcard small{margin-top:5px}
+.footer{background:#05070ccc;border-top:1px solid #8bcfff20;padding:36px 0 48px}.footer b{color:#dcecff}
+.mobile-dock{background:#070a10ed;border-top-color:#8bcfff35;box-shadow:0 -16px 45px #000a}.mobile-dock a,.mobile-dock button{font-size:9px}.mobile-dock .dock-download{box-shadow:0 5px 20px #8bcfff25}
+.toTop{background:#101b2b;border-color:#8bcfff44;box-shadow:0 8px 28px #0008}
+::selection{background:#8bcfff55;color:#fff}
+@media(max-width:800px){.hero{padding-top:58px;padding-bottom:38px;gap:0}.hero:before{width:85%;right:7%;top:12%;height:55%}.visual{min-height:325px}.halo{width:275px;height:275px}.appicon{width:158px;height:158px;border-radius:40px}.f1{right:1%}.f2{left:1%}.f3{right:25%}.section{padding-top:54px;padding-bottom:54px}.downloadbox{padding:21px}.downloadtop h2{font-size:21px}.featuregrid{gap:11px}}
+@media(max-width:480px){.brand small{font-size:7px;letter-spacing:1.3px}.brand img{width:37px;height:37px}.navin{height:64px}.hero h1{font-size:49px}.lead{font-size:12px}.heroactions .btn{width:100%}.visual{min-height:290px}.halo{width:245px;height:245px}.appicon{width:140px;height:140px}.float{font-size:9px}.float b{font-size:10px}.downloadbox{padding:17px;border-radius:22px}.downloadtop h2{font-size:19px}.feature{min-height:unset;padding:19px}.feature h3{font-size:13px}.linkgrid{gap:8px}.linkcard{padding:15px 12px;font-size:11px}}
+@media(hover:none){.feature:hover,.linkcard:hover{transform:none}}
+
 </style>
 </head>
 <body>
 <nav class="nav"><div class="shell navin"><a class="brand" href="#home"><img src="./pomp-vpn-mark.svg" alt="نشان Pomp VPN"><span>POMP VPN<small>NETWORK · AUTOMATION · DIGITAL ENGINEERING</small></span></a><div class="navlinks"><a href="#download">دانلود</a><a href="#features">قابلیت‌ها</a><a href="#guide">راهنمای نصب</a><a href="#faq">پرسش‌ها</a><a href="#support">پشتیبانی</a></div><a class="navcta" href="#download">دریافت برنامه <span>↓</span></a><button class="navcta install-chip" id="installPortal" type="button" style="display:none">نصب پورتال</button></div></nav>
 <div class="mobile-dock" aria-label="ناوبری سریع"><a href="#home"><span>⌂</span><span>خانه</span></a><a href="#features"><span>✧</span><span>قابلیت‌ها</span></a><a class="dock-download" href="#download"><span>↓</span><span>دانلود</span></a><a href="#support"><span>◉</span><span>پشتیبانی</span></a></div>
 <main id="home">
-<section class="shell hero"><div><div class="eyebrow"><i></i> پورتال رسمی POMP NET MOHAMMAD</div><h1><span class="gradient">Pomp VPN</span><br>فراتر از اتصال.</h1><p class="lead">تجربه‌ای مهندسی‌شده برای اتصال هوشمند؛ با انتخاب مسیر، مدیریت اشتراک‌ها، پایش زنده و ابزارهای حرفه‌ای، در یک رابط کاربری فارسی و یکپارچه.</p><div class="heroactions"><a class="btn primary" href="#download">↓ مشاهده دانلودهای رسمی</a><a class="btn" href="https://github.com/PompNetMohammadOfficial/Pomp-Vpn-">مشاهده سورس در GitHub ↗</a></div><div class="heroNote">اپلیکیشن اندروید Pomp VPN · دریافت نسخهٔ عمومی پس از انتشار APK امضاشده</div><div class="heartbeat" aria-label="ضربان قلب قرمز"><span class="heartbeat-label">POMP NET · LIVE PULSE</span><svg viewBox="0 0 520 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 L105 26 L119 24 L130 28 L143 26 L155 26 L169 8 L182 42 L198 17 L211 26 L278 26 L291 24 L302 28 L316 26 L329 26 L343 8 L356 42 L372 17 L385 26 L520 26"/></svg></div></div><div class="visual"><div class="halo"></div><img class="appicon" src="./pomp-vpn-mark.svg" alt="آیکون Pomp VPN"><div class="float f1"><b>SMART ROUTING</b>انتخاب هوشمند مسیر</div><div class="float f2"><b>LIVE TRAFFIC</b>پایش زنده ترافیک</div><div class="float f3"><b>RTL · فارسی</b>طراحی ویژه موبایل</div></div></section>
+<section class="shell hero"><div><div class="eyebrow"><i></i> POMP NET · OFFICIAL DIGITAL EXPERIENCE</div><h1><span class="gradient">Pomp VPN</span><br>فراتر از اتصال.</h1><p class="lead">تجربه‌ای مهندسی‌شده برای اتصال هوشمند؛ با انتخاب مسیر، مدیریت اشتراک‌ها، پایش زنده و ابزارهای حرفه‌ای، در یک رابط کاربری فارسی و یکپارچه.</p><div class="heroactions"><a class="btn primary" href="#download">↓ مشاهده دانلودهای رسمی</a><a class="btn" href="https://github.com/PompNetMohammadOfficial/Pomp-Vpn-">مشاهده سورس در GitHub ↗</a></div><div class="heroNote">اپلیکیشن اندروید Pomp VPN · دریافت نسخهٔ عمومی پس از انتشار APK امضاشده</div><div class="heartbeat" aria-label="ضربان قلب قرمز"><span class="heartbeat-label">POMP NET · LIVE PULSE</span><svg viewBox="0 0 520 48" preserveAspectRatio="none" aria-hidden="true"><path d="M0 26 L105 26 L119 24 L130 28 L143 26 L155 26 L169 8 L182 42 L198 17 L211 26 L278 26 L291 24 L302 28 L316 26 L329 26 L343 8 L356 42 L372 17 L385 26 L520 26"/></svg></div></div><div class="visual"><div class="halo"></div><img class="appicon" src="./pomp-vpn-mark.svg" alt="آیکون Pomp VPN"><div class="float f1"><b>SMART ROUTING</b>انتخاب هوشمند مسیر</div><div class="float f2"><b>LIVE TRAFFIC</b>پایش زنده ترافیک</div><div class="float f3"><b>RTL · فارسی</b>طراحی ویژه موبایل</div></div></section>
 <section class="shell section" id="download"><div class="sectionhead"><div class="kicker">POMP VPN · ANDROID APPLICATION</div><h2>خودِ اپلیکیشن؛ آماده برای دریافت</h2><p>برنامه رسمی Pomp VPN با نام و نشان اختصاصی، برای اندروید. لینک نصب از انتشار واقعی مخزن دریافت می‌شود؛ هیچ فایل آزمایشی یا جعلی جای نسخه رسمی قرار نمی‌گیرد.</p></div><div class="downloadbox"><div class="downloadtop"><div><div class="kicker">OFFICIAL ANDROID APK</div><h2>دانلود مستقیم اپلیکیشن Pomp VPN</h2><p>فایل نصب Android · شناسه برنامه: com.pompnetmohammad.vpn · حداقل Android 10</p></div><span class="state" id="apiState">در حال بررسی GitHub…</span></div><div class="releasearea" id="releaseList" aria-live="polite"><div class="releaseempty">در حال دریافت فهرست انتشارها…</div></div><div class="releasefoot">اگر دانلود درون صفحه نمایش داده نشد، از <a href="https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases" style="color:var(--ice)">صفحه رسمی Releases</a> استفاده کنید. فایل آزمایشی Actions به‌عنوان نسخه عمومی ارائه نمی‌شود.</div></div></section>
 <section class="shell section" id="features"><div class="sectionhead"><div class="kicker">BUILT FOR CONTROL</div><h2>ابزارهای اتصال، فراتر از یک دکمه</h2><p>این فهرست بر اساس قابلیت‌های معرفی‌شده در مستندات سورس پروژه تنظیم شده است؛ دسترسی و عملکرد هر قابلیت به نسخه نصب‌شده و شرایط شبکه وابسته است.</p></div><div class="featuregrid">
 <article class="feature"><div class="symbol">◉</div><h3>اتصال هوشمند یک‌لمسی</h3><p>بررسی مسیرها، مدیریت وضعیت اتصال و جابه‌جایی خودکار در سناریوهای پشتیبانی‌شده.</p></article>
