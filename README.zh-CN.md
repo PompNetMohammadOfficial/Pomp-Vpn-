@@ -2,11 +2,9 @@
 
 [English 🇬🇧](README.md) · [<img src="docs/lion-and-sun-flag.svg" width="22" alt="Lion and sun flag"> پارسی](README.fa.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
 
-<img src="docs/icon.png" width="128" alt="WayOut 图标">
+# POMP NET MOHAMMAD
 
-# WayOut
-
-**点一下，就连上。**
+**工程化连接体验，智能而流畅。**
 
 入口是走 MASQUE 的 WARP 隧道，你的代理配置串在它后面做出口。
 出口永远不会被直连，所有流量都先经过入口。
@@ -47,11 +45,7 @@
 
 | 深色 | 浅色 | AMOLED | پارسی |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/01-main-dark.png" width="200"> | <img src="docs/screenshots/02-main-light.png" width="200"> | <img src="docs/screenshots/03-main-amoled.png" width="200"> | <img src="docs/screenshots/04-main-persian.png" width="200"> |
-
-| 出口国家 | IP 纯净度 | 速度测试 | 连接步骤 |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-exit-country.png" width="200"> | <img src="docs/screenshots/06-ip-cleanness.png" width="200"> | <img src="docs/screenshots/07-speed-test.png" width="200"> | <img src="docs/screenshots/08-session-steps.png" width="200"> |
+POMP NET 专属截图将在品牌 APK 构建并实机截取后发布；不会将上游截图冒充为 POMP NET 产品图片。
 
 ## <a id="features"></a>✨ 功能
 
