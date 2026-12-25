@@ -2,6 +2,18 @@
 
 <div align="center">
 
+<a href="https://pompnetmohammadofficial.github.io/Pomp-Vpn-/">
+  <img src="docs/icon.png" width="180" height="180" alt="لوگوی رسمی Pomp VPN">
+</a>
+
+<img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=22&pause=1100&color=8BCFFF&center=true&vCenter=true&width=720&lines=Pomp+VPN+%7C+فراتر+از+اتصال;مهندسی+تجربه%E2%80%8Cهای+دیجیتال;ساخته%E2%80%8Cشده+توسط+تیم+POMP+NET+MOHAMMAD" alt="نمایش متحرک شعار Pomp VPN">
+
+**[پورتال رسمی](https://pompnetmohammadofficial.github.io/Pomp-Vpn-)** · **[دانلودها](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)** · **[گزارش باگ](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/issues)** · **[پشتیبانی تلگرام](https://t.me/NovaTunneli)**
+
+</div>
+
+<div align="center">
+
 **POMP VPN · محصول اختصاصی POMP NET MOHAMMAD**
 
 # Pomp VPN
@@ -21,7 +33,7 @@
 
 ![Android](https://img.shields.io/badge/ANDROID-10%2B-8BCFFF?style=for-the-badge&logo=android&logoColor=white&labelColor=06070B)
 ![Persian UI](https://img.shields.io/badge/INTERFACE-فارسی_و_چندزبانه-A78BFA?style=for-the-badge&labelColor=06070B)
-![Updates](https://img.shields.io/badge/UPDATES-POMP_NET-38BDF8?style=for-the-badge&labelColor=06070B)
+![به‌روزرسانی](https://img.shields.io/badge/به‌روزرسانی-از_طریق_گیت‌هاب-38BDF8?style=for-the-badge&labelColor=06070B)\n![مخزن](https://img.shields.io/badge/وضعیت-در_حال_توسعه-A78BFA?style=for-the-badge&labelColor=06070B)
 
 </div>
 
@@ -36,7 +48,7 @@
 اتصال امن و هوشمند، با هویت بصری مستقل POMP NET MOHAMMAD.
 
 > [!IMPORTANT]
-> **وضعیت انتشار: پیش از انتشار عمومی.** سورس و پورتال آماده‌اند و CI فایل APK آزمایشی ساخته است؛ اما APK رسمیِ امضاشده هنوز منتشر نشده. فایل Debug را نسخهٔ نهایی حساب نکنید.
+> **وضعیت انتشار: پیش از انتشار عمومی.** سورس و پورتال آماده‌اند و CI فایل APK آزمایشی ساخته است؛ اما APK رسمیِ امضاشده هنوز منتشر نشده. فایل Debug را نسخهٔ نهایی حساب نکنید. توضیحات امکانات، فهرست قابلیت‌های موجود در سورس منتقل‌شده است و به معنی تأیید تک‌تک قابلیت‌ها روی گوشی واقعی نیست.
 
 ## <a id="download"></a>⬇️ دریافت نسخهٔ رسمی
 
@@ -322,5 +334,18 @@ cd Pomp-Vpn-
 **Pomp VPN** · فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال · [⬆️ برگشت به بالا](#pomp-vpn)
 
 </div>
+
+</div>
+
+
+---
+
+<div align="center">
+
+**POMP NET MOHAMMAD · NETWORK · AUTOMATION · DIGITAL ENGINEERING**
+
+[وب‌سایت رسمی](https://pompnet.paroond.ir/) · [کانال](https://t.me/pompnet) · [گروه](https://t.me/pompnett) · [اینستاگرام](https://instagram.com/mohammad_panel_pomp_net) · [یوتیوب](https://youtube.com/@pompnetmohammadofficial_m)
+
+<sub>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</sub>
 
 </div>
