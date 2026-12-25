@@ -63,6 +63,7 @@ import kotlin.math.roundToInt
 // Material You recolor every surface from one resolution.
 object DesignTokens {
 
+    // POMP NET MOHAMMAD palette: obsidian #06070B, deep glass #07080C, ice #8BCFFF, violet #A78BFA.
     // ---------------------------------------------------------- primitives
 
     /** Seed tonal tables: CIE L* tone -> color, from the green seed. */
