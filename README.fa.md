@@ -8,9 +8,9 @@
 
 **فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال.**
 
-[🌐 **ورود به پورتال رسمی دانلود و پشتیبانی POMP NET**](https://pompnetmohammadofficial.github.io/Pomp-Vpn-/)
+[🌐 **مشاهدهٔ پورتال دانلود و پشتیبانی Pomp VPN**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/tree/pompnet-branding/docs)
 
-یک تجربهٔ مستقل برای مدیریت اتصال؛ با طراحی اختصاصی، کنترل هوشمند مسیر و رابطی ساخته‌شده برای استفادهٔ روزمره. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
+**Pomp VPN** اپلیکیشن اختصاصی تیم POMP NET MOHAMMAD است؛ با هویت بصری مستقل، رابط فارسی و طراحی تیرهٔ پریمیوم. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
 
 [![POMP NET](https://img.shields.io/badge/POMP_NET-MOHAMMAD-8BCFFF?style=for-the-badge&labelColor=06070B)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
@@ -213,7 +213,7 @@ HTTP/2 و HTTP/3 با STUN opener برابر امتحان می‌شوند و ه�
 
 <sub>درگاه امن حمایت مالی پس از راه‌اندازی و تأیید نهایی، فقط از همین صفحه معرفی می‌شود. هیچ شماره کارت یا نشانی پرداخت تأییدنشده‌ای در نسخهٔ برنامه قرار نمی‌گیرد.</sub>
 
-**توسعه و طراحی: تیم POMP NET MOHAMMAD**
+**کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD**
 
 ## <a id="built-on"></a>🙏 سپاس و اعتبار فنی
 
