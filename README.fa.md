@@ -2,6 +2,18 @@
 
 <div align="center">
 
+<a href="https://pompnetmohammadofficial.github.io/Pomp-Vpn-/">
+  <img src="docs/icon.png" width="180" height="180" alt="لوگوی رسمی Pomp VPN">
+</a>
+
+<img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=22&pause=1100&color=8BCFFF&center=true&vCenter=true&width=720&lines=Pomp+VPN+%7C+فراتر+از+اتصال;مهندسی+تجربه%E2%80%8Cهای+دیجیتال;ساخته%E2%80%8Cشده+توسط+تیم+POMP+NET+MOHAMMAD" alt="نمایش متحرک شعار Pomp VPN">
+
+**[پورتال رسمی](https://pompnetmohammadofficial.github.io/Pomp-Vpn-)** · **[دانلودها](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)** · **[گزارش باگ](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/issues)** · **[پشتیبانی تلگرام](https://t.me/NovaTunneli)**
+
+</div>
+
+<div align="center">
+
 **POMP VPN · محصول اختصاصی POMP NET MOHAMMAD**
 
 # Pomp VPN
