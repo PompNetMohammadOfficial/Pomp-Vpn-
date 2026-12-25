@@ -2,17 +2,8 @@ name: Pomp VPN signed Android release
 
 on:
   push:
-    branches: [pompnet-branding]
-    paths:
-      - "app/**"
-      - "gradle/**"
-      - "gradlew"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
-      - "scripts/**"
-      - "docs/releases/**"
-      - ".github/workflows/pompnet-release.yml"
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
