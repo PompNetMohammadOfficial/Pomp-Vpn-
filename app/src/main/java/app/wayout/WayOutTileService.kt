@@ -278,7 +278,7 @@ class WayOutTileService : TileService() {
             lastPaintedKey = key
             tile.state = state
             tile.icon = Icon.createWithResource(this, R.drawable.ic_stat_power)
-            tile.label = "WayOut"
+            tile.label = "Pomp VPN"
             if (Build.VERSION.SDK_INT >= 30) {
                 tile.subtitle = L10n.t(subtitle)
             }
