@@ -273,8 +273,8 @@ HTTP/2 و HTTP/3 با STUN opener برابر امتحان می‌شوند و ه�
 <div dir="ltr">
 
 ```sh
-git clone https://github.com/justVisiting992/WayOut.git
-cd WayOut
+git clone --branch pompnet-branding https://github.com/PompNetMohammadOfficial/Pomp-Vpn-.git
+cd Pomp-Vpn-
 ./scripts/fetch-cores.sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
