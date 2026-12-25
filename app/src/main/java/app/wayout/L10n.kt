@@ -999,9 +999,9 @@ object L10n {
         "Support Me" to "از من حمایت کنید",
         "Support" to "حمایت می‌کنم",
         "Not now" to "الان نه",
-        "WayOut needs your love" to "WayOut به محبت شما نیاز دارد",
-        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to
-            "WayOut رایگان و مستقل است و یک توسعه‌دهنده آن را می‌سازد. زنده نگه داشتنش وقت و تلاش زیادی می‌خواهد. اگر به کارتان آمده، لطفاً کمک مالی را در نظر بگیرید.",
+        "WayOut needs your love" to "Pomp VPN به همراهی شما نیاز دارد",
+        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to
+            "Pomp VPN به‌صورت مستقل توسط تیم POMP NET MOHAMMAD توسعه داده می‌شود. حمایت شما به نگهداری، افزودن قابلیت‌های تازه و بهترشدن تجربه کمک می‌کند.",
         "Donation addresses are coming soon." to
             "نشانی‌های کمک مالی به‌زودی اینجا می‌آیند.",
         "Copy address" to "کپی نشانی",
@@ -1593,7 +1593,7 @@ object L10n {
         "Support" to "支持",
         "Not now" to "暂不",
         "WayOut needs your love" to "WayOut 需要你的爱",
-        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to "WayOut 免费且独立，由一位开发者制作。维护它需要很多时间和精力。如果它帮到了你，请考虑捐赠支持。",
+        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN 由 POMP NET MOHAMMAD 团队独立开发。您的支持将用于持续维护、开发新功能并改善使用体验。",
         "Donation addresses are coming soon." to "捐赠地址即将公布。",
         "Copy address" to "复制地址",
         "Address copied" to "地址已复制",
@@ -2151,7 +2151,7 @@ object L10n {
         "Support" to "Поддержать",
         "Not now" to "Не сейчас",
         "WayOut needs your love" to "WayOut нужна ваша любовь",
-        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to "WayOut бесплатный и независимый, его делает один разработчик. Поддерживать проект требует много времени и сил. Если он вам помог, пожалуйста, подумайте о пожертвовании.",
+        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN независимо развивается командой POMP NET MOHAMMAD. Ваша поддержка помогает обеспечивать обслуживание, новые функции и улучшение приложения.",
         "Donation addresses are coming soon." to "Адреса для пожертвований скоро появятся здесь.",
         "Copy address" to "Скопировать адрес",
         "Address copied" to "Адрес скопирован",
