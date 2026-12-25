@@ -1,7 +1,7 @@
 name: POMP NET Portal
 on:
   push:
-    branches: [pompnet-branding]
+    branches: [main]
     paths:
       - "docs/**"
       - ".github/workflows/pompnet-portal.yml"
