@@ -2,7 +2,7 @@ name: Pomp VPN Android verification
 
 on:
   push:
-    branches: [pompnet-branding]
+    branches: [main]
     paths:
       - 'app/**'
       - 'gradle/**'
