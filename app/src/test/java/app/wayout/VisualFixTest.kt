@@ -88,8 +88,8 @@ class VisualFixTest {
         assertTrue(tokens.contains("fun previewOn("))
         assertTrue(main.contains("DesignTokens.previewOn("))
         // Daylight text steps clear 4.5:1 on white.
-        assertTrue(tokens.contains("0xFF047857"))
-        assertTrue(tokens.contains("0xFF0369A1"))
-        assertFalse(tokens.contains("0xFF059669"))
+        assertTrue(tokens.contains("0xFF075985"))
+        assertTrue(tokens.contains("0xFF6D28D9"))
+        assertFalse(tokens.contains("0xFF047857"))
     }
 }
