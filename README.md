@@ -2,15 +2,11 @@
 
 [English 🇬🇧](README.md) · [<img src="docs/lion-and-sun-flag.svg" width="22" alt="Lion and sun flag"> پارسی](README.fa.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
 
-<img src="docs/icon.png" width="128" alt="WayOut icon">
+# POMP NET MOHAMMAD
 
-# WayOut
+**Engineered connectivity. Smart, seamless, one tap.**
 
-**Seamless connection, one tap.**
-
-A WARP entry over MASQUE, your proxy config chained behind it as the
-exit. The exit is never dialed directly. Everything passes through
-the entry first.
+POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over-MASQUE entry chained to your selected proxy exit, with intelligent route handling.
 
 [![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
@@ -29,11 +25,7 @@ the entry first.
 
 ---
 
-Press connect. WayOut brings the entry up, loads the config list
-through the tunnel, checks configs in random order, and the first one
-that answers serves. If you picked a country, the exit country is
-proven before it serves. No config browsing, no picking by hand
-unless you want to.
+POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over-MASQUE entry chained to your selected proxy exit, with intelligent route handling.
 
 > [!IMPORTANT]
 > This is a public beta, in daily testing on a real network in Iran.
@@ -49,11 +41,7 @@ The branded APK will appear here after the independent signing identity, Android
 
 | Dark | Light | AMOLED | پارسی |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/01-main-dark.png" width="200"> | <img src="docs/screenshots/02-main-light.png" width="200"> | <img src="docs/screenshots/03-main-amoled.png" width="200"> | <img src="docs/screenshots/04-main-persian.png" width="200"> |
-
-| Exit country | IP cleanness | Speed test | Session steps |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-exit-country.png" width="200"> | <img src="docs/screenshots/06-ip-cleanness.png" width="200"> | <img src="docs/screenshots/07-speed-test.png" width="200"> | <img src="docs/screenshots/08-session-steps.png" width="200"> |
+POMP NET screenshots will be published after the branded APK is built and captured. Upstream screenshots are not presented as POMP NET product images.
 
 ## <a id="features"></a>✨ Features
 
