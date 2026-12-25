@@ -2,24 +2,24 @@
 
 <div align="center">
 
-[<img src="docs/lion-and-sun-flag.svg" width="22" alt="پرچم شیر و خورشید"> پارسی](README.fa.md) · [English 🇬🇧](README.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
+**POMP NET MOHAMMAD · شبکه، اتوماسیون و مهندسی اتصال**
 
 # POMP NET MOHAMMAD
 
-**اتصالِ مهندسی‌شده؛ سریع، هوشمند، یک‌ضرب.**
+**فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال.**
 
-POMP NET MOHAMMAD یک تجربهٔ مستقل برای مدیریت اتصال زنجیره‌ای است؛ ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، با مدیریت هوشمند مسیر و حفظ حریم اتصال.
+یک تجربهٔ مستقل برای مدیریت اتصال؛ با طراحی اختصاصی، کنترل هوشمند مسیر و رابطی ساخته‌شده برای استفادهٔ روزمره. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
 
-[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
+[![POMP NET](https://img.shields.io/badge/POMP_NET-MOHAMMAD-8BCFFF?style=for-the-badge&labelColor=06070B)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
 
-![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-00838F?style=for-the-badge&labelColor=404040)
-![Exit](https://img.shields.io/badge/EXIT-CHAINED_CONFIGS-00C853?style=for-the-badge&labelColor=404040)
-![Checked first](https://img.shields.io/badge/CHECKED--FIRST-THEN_SERVED-7B1FA2?style=for-the-badge&labelColor=404040)
+![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-8BCFFF?style=for-the-badge&labelColor=06070B)
+![Exit](https://img.shields.io/badge/EXIT-CHAINED_CONFIGS-A78BFA?style=for-the-badge&labelColor=06070B)
+![Checked first](https://img.shields.io/badge/SMART_ROUTE-READY-38BDF8?style=for-the-badge&labelColor=06070B)
 
-![Android](https://img.shields.io/badge/Android-arm64--v8a_%2B_armeabi--v7a-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=404040)
-![Languages](https://img.shields.io/badge/LANGUAGES-ENGLISH_%C2%B7_PARSI_%C2%B7_ZH_%C2%B7_RU-1E88E5?style=for-the-badge&labelColor=404040)
-![Updates](https://img.shields.io/badge/UPDATES-VIA_GITHUB-FF9800?style=for-the-badge&labelColor=404040)
+![Android](https://img.shields.io/badge/ANDROID-10%2B-8BCFFF?style=for-the-badge&logo=android&logoColor=white&labelColor=06070B)
+![Persian UI](https://img.shields.io/badge/INTERFACE-فارسی_و_چندزبانه-A78BFA?style=for-the-badge&labelColor=06070B)
+![Updates](https://img.shields.io/badge/UPDATES-POMP_NET-38BDF8?style=for-the-badge&labelColor=06070B)
 
 </div>
 
@@ -31,21 +31,19 @@ POMP NET MOHAMMAD یک تجربهٔ مستقل برای مدیریت اتصال 
 
 ---
 
-POMP NET MOHAMMAD یک تجربهٔ مستقل برای مدیریت اتصال زنجیره‌ای است؛ ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، با مدیریت هوشمند مسیر و حفظ حریم اتصال.
+اتصال امن و هوشمند، با هویت بصری مستقل POMP NET MOHAMMAD.
 
 > [!IMPORTANT]
 > این یک نسخهٔ آزمایشی عمومی است و هر روز روی شبکهٔ واقعی در ایران
 > آزمایش می‌شود. گزارش همراه لاگ بیشترین کمک را می‌کند.
 
-## <a id="download"></a>⬇️ دانلود
+## <a id="download"></a>⬇️ دریافت نسخهٔ رسمی
 
-<div align="center">
+<sub>تنها نسخه‌ای که در بخش Releases مخزن POMP NET MOHAMMAD منتشر شود، نسخهٔ رسمی این محصول است.</sub>
 
-[**صفحهٔ رسمی انتشار و دانلود POMP NET MOHAMMAD**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
+[**مشاهدهٔ نسخه‌ها و دانلود رسمی**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 
-</div>
-
-نسخهٔ مستقل POMP NET MOHAMMAD پس از تکمیل بازبرندینگ، ساخت امضاشده و آزمون‌های انتشار در همین صفحه قرار می‌گیرد. تا زمانی که فایل APK در بخش Releases مقصد منتشر نشده، لینک دانلود مستقیم فعال نیست؛ فایل نسخهٔ مبدأ را به‌عنوان نسخهٔ رسمی پمپ نت نصب نکنید.
+تا پیش از انتشار APK امضاشده و عبور از آزمون‌های نصب و اتصال، فایل دانلود مستقیمی برای نصب عمومی اعلام نمی‌شود.
 
 ## <a id="screenshots"></a>📸 عکس‌ها
 
@@ -205,30 +203,24 @@ HTTP/2 و HTTP/3 با STUN opener برابر امتحان می‌شوند و ه�
 
 </details>
 
-## <a id="support"></a>❤️ از من حمایت کنید
+## <a id="support"></a>✦ حمایت از توسعهٔ POMP NET
 
-WayOut رایگان و مستقل است و یک توسعه‌دهنده آن را می‌سازد. زنده نگه
-داشتنش وقت و تلاش زیادی می‌خواهد. اگر به کارتان آمده، لطفاً کمک
-مالی را در نظر بگیرید.
+**ساخته‌شده با دقت؛ ادامه‌دار با حمایت شما.**
 
-<table dir="rtl" width="100%">
-<tr><th align="right">ارز</th><th align="right">شبکه</th><th align="right">نشانی</th></tr>
-<tr><td align="right">USDT</td><td align="right">TRC20</td><td align="left" dir="ltr"><code>TM1af8sE86r61wqwpuicD46EK622FWDnut</code></td></tr>
-<tr><td align="right">USDT</td><td align="right">BEP20</td><td align="left" dir="ltr"><code>0xfbd156D521455C7438BB13112dDaEF7dD172a3e2</code></td></tr>
-<tr><td align="right">TON (GRAM)</td><td align="right">TON</td><td align="left" dir="ltr"><code>UQDZaSqKVzSfV3LRy6zYwKjyaM02jKxVDFkvqFw-p4KH7Bp5</code></td></tr>
-</table>
+اگر این برنامه برایتان مفید بوده، حمایت شما به توسعهٔ قابلیت‌های تازه، نگهداری سرورها و بهترشدن تجربهٔ اتصال کمک می‌کند.
 
-پیش از ارسال، شبکه را بررسی کنید. ارز دیجیتال ارسالی روی شبکهٔ اشتباه
-ممکن است برای همیشه از دست برود.
+<sub>درگاه امن حمایت مالی پس از راه‌اندازی و تأیید نهایی، فقط از همین صفحه معرفی می‌شود. هیچ شماره کارت یا نشانی پرداخت تأییدنشده‌ای در نسخهٔ برنامه قرار نمی‌گیرد.</sub>
 
-## <a id="built-on"></a>🙏 ساخته‌شده بر پایهٔ
+**توسعه و طراحی: تیم POMP NET MOHAMMAD**
 
-WayOut روی کار ثابت‌شدهٔ دیگران ایستاده است، با ذکر نام و اعتبار:
+## <a id="built-on"></a>🙏 سپاس و اعتبار فنی
+
+این نسخه بر پایهٔ پروژهٔ متن‌باز upstream توسعه یافته است. مجوز AGPL-3.0-only، اعلان‌های حق نشر و اعتبار تمام پروژه‌ها و کتابخانه‌های زیر حفظ می‌شوند:
 
 <table dir="rtl" width="100%">
 <tr>
 <th align="right">پروژه</th>
-<th align="right">WayOut چه چیزی از آن گرفته است</th>
+<th align="right">نقش فنی در این نسخه</th>
 </tr>
 <tr>
 <td align="right"><a href="https://github.com/patterniha/PattNG">PattNG</a> از patterniha</td>
