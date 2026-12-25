@@ -999,7 +999,7 @@ object L10n {
         "Support Me" to "از من حمایت کنید",
         "Support" to "حمایت می‌کنم",
         "Not now" to "الان نه",
-        "WayOut needs your love" to "Pomp VPN به همراهی شما نیاز دارد",
+        "Pomp VPN needs your support" to "Pomp VPN به همراهی شما نیاز دارد",
         "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to
             "Pomp VPN به‌صورت مستقل توسط تیم POMP NET MOHAMMAD توسعه داده می‌شود. حمایت شما به نگهداری، افزودن قابلیت‌های تازه و بهترشدن تجربه کمک می‌کند.",
         "Donation addresses are coming soon." to
@@ -1592,7 +1592,7 @@ object L10n {
         "Support Me" to "支持我",
         "Support" to "支持",
         "Not now" to "暂不",
-        "WayOut needs your love" to "WayOut 需要你的爱",
+        "Pomp VPN needs your support" to "WayOut 需要你的爱",
         "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN 由 POMP NET MOHAMMAD 团队独立开发。您的支持将用于持续维护、开发新功能并改善使用体验。",
         "Donation addresses are coming soon." to "捐赠地址即将公布。",
         "Copy address" to "复制地址",
@@ -2150,7 +2150,7 @@ object L10n {
         "Support Me" to "Поддержите меня",
         "Support" to "Поддержать",
         "Not now" to "Не сейчас",
-        "WayOut needs your love" to "WayOut нужна ваша любовь",
+        "Pomp VPN needs your support" to "WayOut нужна ваша любовь",
         "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN независимо развивается командой POMP NET MOHAMMAD. Ваша поддержка помогает обеспечивать обслуживание, новые функции и улучшение приложения.",
         "Donation addresses are coming soon." to "Адреса для пожертвований скоро появятся здесь.",
         "Copy address" to "Скопировать адрес",
