@@ -299,11 +299,23 @@ cd Pomp-Vpn-
 ساخته می‌شود. ساخت نسخهٔ رسمی فقط در GitHub Actions امضا می‌شود و
 ساخت محلی بدون keystore عمداً بدون امضا می‌ماند.
 
+## 📚 راهنماها و مستندات پروژه
+
+- [وضعیت واقعی پروژه و آزمون‌ها](docs/PROJECT-STATUS-FA.md)
+- [راهنمای ساخت اندروید](docs/BUILD-ANDROID-FA.md)
+- [راهنمای ساخت و امضای نسخهٔ رسمی](docs/RELEASE-SIGNING-FA.md)
+- [تاریخچهٔ تغییرات](CHANGELOG.md)
+- [راهنمای مشارکت](CONTRIBUTING.md)
+- [سیاست امنیت و گزارش آسیب‌پذیری](SECURITY.md)
+- [منشأ سورس و اعتبار فنی](docs/provenance.md)
+
 ## 📄 مجوز
 
-WayOut نرم‌افزار آزاد است و با مجوز
-<bdi>GNU Affero General Public License</bdi> نسخهٔ ۳ منتشر می‌شود.
-متن کامل در فایل [`LICENSE`](LICENSE) است.
+کد بالادستی WayOut با مجوز
+<bdi>GNU Affero General Public License</bdi> نسخهٔ ۳ (AGPL-3.0-only)
+منتشر شده است. این مخزن یک فورک با برند مستقل Pomp VPN است و اعلان‌های
+حق نشر، مجوزها و اعتبار کتابخانه‌های ثالث را حفظ می‌کند. جزئیات در
+[NOTICE](NOTICE)، [FORKING.md](FORKING.md) و پوشهٔ [licenses/](licenses/) آمده است.
 
 <div align="center">
 
