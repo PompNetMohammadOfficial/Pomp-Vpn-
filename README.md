@@ -187,10 +187,22 @@ APKs land at `app/build/outputs/apk/debug/`, one per ABI. Release
 builds are signed in GitHub Actions only; a local release build
 without the keystore stays unsigned on purpose.
 
+## 📚 Project documentation
+
+- [Contribution guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+- [Source provenance and project status](docs/provenance.md)
+- [Android build guide (Persian)](docs/BUILD-ANDROID-FA.md)
+- [Release signing guide (Persian)](docs/RELEASE-SIGNING-FA.md)
+- [Project status (Persian)](docs/PROJECT-STATUS-FA.md)
+
 ## 📄 License
 
-WayOut is free software under the GNU Affero General Public License
-version 3. The full text is in the [`LICENSE`](LICENSE) file.
+The upstream WayOut code is distributed under the GNU Affero General Public License
+version 3 (AGPL-3.0-only). This repository preserves the upstream license,
+copyright and third-party notices. Pomp VPN is a separately branded downstream
+fork; see [NOTICE](NOTICE), [FORKING.md](FORKING.md) and [licenses/](licenses/).
 
 <div align="center">
 
