@@ -339,17 +339,17 @@ object DesignTokens {
         // white cards, so they stand at the darker step
         // that clears 4.5:1 there (5.5 and 5.9), not the
         // brighter fill-only step that read at 3.8/4.1.
-        primary = 0xFF047857.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
-        primaryContainer = stateLayer(0xFFFFFFFF.toInt(), 0xFF047857.toInt(), 0.12f),
-        onPrimaryContainer = 0xFF047857.toInt(),
-        secondaryContainer = 0xFFE9EFF6.toInt(), onSecondaryContainer = 0xFF0F172A.toInt(),
+        primary = 0xFF075985.toInt(), onPrimary = 0xFFFFFFFF.toInt(),
+        primaryContainer = stateLayer(0xFFFFFFFF.toInt(), 0xFF075985.toInt(), 0.12f),
+        onPrimaryContainer = 0xFF075985.toInt(),
+        secondaryContainer = 0xFFF0EAFE.toInt(), onSecondaryContainer = 0xFF25134A.toInt(),
         surface = 0xFFF3F6FA.toInt(), surfaceContainerLow = 0xFFFFFFFF.toInt(),
         surfaceContainer = 0xFFFFFFFF.toInt(), surfaceContainerHigh = 0xFFE9EFF6.toInt(),
         onSurface = 0xFF0F172A.toInt(), onSurfaceVariant = 0xFF475569.toInt(),
         outline = 0xFF94A3B8.toInt(), outlineVariant = 0xFFD5E0EC.toInt(),
         dark = false, error = 0xFFDC2626.toInt(),
-        secondary = 0xFF0369A1.toInt(), onSecondary = 0xFFFFFFFF.toInt(),
-        tertiary = 0xFF7C3AED.toInt(), onTertiary = 0xFFFFFFFF.toInt(),
+        secondary = 0xFF6D28D9.toInt(), onSecondary = 0xFFFFFFFF.toInt(),
+        tertiary = 0xFF0E7490.toInt(), onTertiary = 0xFFFFFFFF.toInt(),
     )
 
     private fun amoledPalette(): Palette = paletteOf(
