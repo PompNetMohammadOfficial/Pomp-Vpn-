@@ -100,7 +100,7 @@ class ProvenanceTest {
         ).readText()
         assertTrue(main.contains("PROVENANCE"))
         assertTrue(main.contains("Provenance.SOURCE_URL"))
-        assertTrue(main.contains("Independent POMP NET MOHAMMAD build"))
+        assertTrue(main.contains("Independent Pomp VPN build by POMP NET MOHAMMAD"))
         assertEquals(
             "https://github.com/justVisiting992/WayOut",
             Provenance.SOURCE_URL,
