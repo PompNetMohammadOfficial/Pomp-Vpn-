@@ -27,7 +27,9 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth=1 https://github.com/justVisiting992/WayOut.git /tmp/wayout-upstream
-          tar -C /tmp/wayout-upstream --exclude=.git -cf - . | tar -C "$GITHUB_WORKSPACE" -xf -
+          mkdir -p upstream-workflows
+          cp -a /tmp/wayout-upstream/.github/workflows/. upstream-workflows/
+          tar -C /tmp/wayout-upstream --exclude=.git --exclude=.github/workflows -cf - . | tar -C "$GITHUB_WORKSPACE" -xf -
 
       - name: Commit imported source
         run: |
@@ -39,5 +41,5 @@ jobs:
             echo "No upstream file changes to import."
             exit 0
           fi
-          git commit -m "Import complete upstream source snapshot"
+          git commit -m "Import complete upstream source snapshot (workflows archived)"
           git push origin HEAD:import/upstream-base
