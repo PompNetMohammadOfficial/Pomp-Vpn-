@@ -2,11 +2,9 @@
 
 [English 🇬🇧](README.md) · [<img src="docs/lion-and-sun-flag.svg" width="22" alt="Lion and sun flag"> پارسی](README.fa.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
 
-<img src="docs/icon.png" width="128" alt="Иконка WayOut">
+# POMP NET MOHAMMAD
 
-# WayOut
-
-**Стабильное соединение в одно касание.**
+**Инженерное подключение. Умно и в одно касание.**
 
 Вход WARP через MASQUE, а за ним цепочкой ваш прокси-конфиг в роли
 выхода. К выходу напрямую соединение никогда не идёт. Сначала всё
@@ -50,11 +48,7 @@
 
 | Тёмная | Светлая | AMOLED | پارسی |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/01-main-dark.png" width="200"> | <img src="docs/screenshots/02-main-light.png" width="200"> | <img src="docs/screenshots/03-main-amoled.png" width="200"> | <img src="docs/screenshots/04-main-persian.png" width="200"> |
-
-| Страна выхода | Чистота IP | Тест скорости | Этапы сеанса |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/05-exit-country.png" width="200"> | <img src="docs/screenshots/06-ip-cleanness.png" width="200"> | <img src="docs/screenshots/07-speed-test.png" width="200"> | <img src="docs/screenshots/08-session-steps.png" width="200"> |
+Скриншоты POMP NET появятся после сборки брендированного APK. Скриншоты исходного проекта не выдаются за изображения POMP NET.
 
 ## <a id="features"></a>✨ Возможности
 
