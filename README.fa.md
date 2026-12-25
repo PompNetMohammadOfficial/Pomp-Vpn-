@@ -49,41 +49,11 @@
 
 <div align="center">
 
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-arm64-v8a.apk"><img alt="Download WayOut v0.9.19-beta arm64-v8a APK" src="https://img.shields.io/badge/DOWNLOAD-arm64--v8a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-armeabi-v7a.apk"><img alt="Download WayOut v0.9.19-beta armeabi-v7a APK" src="https://img.shields.io/badge/DOWNLOAD-armeabi--v7a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
+[**صفحهٔ رسمی انتشار و دانلود POMP NET MOHAMMAD**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 
 </div>
 
-برای Android 10 (API 29) و بالاتر، گوشی‌ها و تبلت‌های arm64 و armv7.
-هر نسخه دو APK دارد: `arm64-v8a` برای تقریباً همهٔ گوشی‌های بعد از
-۲۰۱۵ و `armeabi-v7a` برای گوشی‌های قدیمی‌تر ۳۲ بیتی. اگر مطمئن
-نیستید، اول arm64 را امتحان کنید؛ روی گوشی‌ای که نتواند اجراش کند
-اصلاً نصب نمی‌شود و آن وقت نوبت نسخهٔ armv7 است. حداقل نسخه برای
-هر دو اندروید ۱۰ است، چون هسته‌های همراه اپ برای همین نسخه
-ساخته شده‌اند؛ اندروید قدیمی‌تر اصلاً نمی‌تواند WayOut را نصب
-کند، چه armv7 باشد چه نباشد. نسخه‌های قبلی در
-**[صفحهٔ نسخه‌ها](https://github.com/justVisiting992/WayOut/releases)**
-هستند. نسخهٔ جدید روی نسخهٔ قبلی نصب می‌شود و تنظیمات و هویت
-ذخیره‌شدهٔ WARP می‌ماند.
-
-دانلودتان را بررسی کنید: همهٔ APKهای نسخه‌ها با یک گواهی امضا
-می‌شوند و اثر انگشت SHA-256 گواهی این است:
-
-<div dir="ltr">
-
-```text
-b18406d4cdbc2b867b85dbdcbcc92dbd7b06c5254342b87b16f77bc8f4754df6
-```
-
-</div>
-
-برای بررسی، از دستور `apksigner verify --print-certs WayOut-*.apk`
-در build-tools مربوط به Android SDK استفاده کنید. اثر انگشت متفاوت
-یعنی نسخهٔ WayOut نیست.
-
-> [!CAUTION]
-> داده‌های برنامه را پاک نکنید: هویت ذخیره‌شدهٔ WARP پاک می‌شود و
-> ثبت‌نام تازه ممکن است زیر تیغ شبکه بیفتد.
+نسخهٔ مستقل POMP NET MOHAMMAD پس از تکمیل بازبرندینگ، ساخت امضاشده و آزمون‌های انتشار در همین صفحه قرار می‌گیرد. تا زمانی که فایل APK در بخش Releases مقصد منتشر نشده، لینک دانلود مستقیم فعال نیست؛ فایل نسخهٔ مبدأ را به‌عنوان نسخهٔ رسمی پمپ نت نصب نکنید.
 
 ## <a id="screenshots"></a>📸 عکس‌ها
 
