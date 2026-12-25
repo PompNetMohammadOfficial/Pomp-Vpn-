@@ -77,26 +77,15 @@ object L10n {
      * carry. A bare zh with no script or region is Simplified,
      * the common Android default for that tag.
      */
+    @Suppress("UNUSED_PARAMETER")
     fun resolveLanguage(saved: String?, systemLanguage: String?): String {
+        // Pomp VPN opens in Persian on a fresh install, regardless
+        // of the phone's system language. A language explicitly
+        // selected by the user remains authoritative on every launch.
         if (saved != null) {
-            return if (saved in SUPPORTED) saved else ENGLISH
+            return if (saved in SUPPORTED) saved else PERSIAN
         }
-        val tag = systemLanguage?.lowercase(Locale.ROOT)
-            ?.replace('_', '-')?.trim().orEmpty()
-        val primary = tag.substringBefore('-')
-        return when {
-            primary == PERSIAN || primary == "fas" -> PERSIAN
-            primary == RUSSIAN -> RUSSIAN
-            primary == CHINESE -> {
-                val parts = tag.split('-')
-                when {
-                    "hant" in parts -> ENGLISH
-                    parts.any { it in setOf("tw", "hk", "mo") } -> ENGLISH
-                    else -> CHINESE
-                }
-            }
-            else -> ENGLISH
-        }
+        return PERSIAN
     }
 
     /** The platform locale one app language wears. */
