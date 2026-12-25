@@ -28,7 +28,7 @@ jobs:
     steps:
       - name: Checkout exact commit (SHA-256 repository)
         run: |
-          git init -b main --object-format=sha256 .
+          git init -b main .
           git remote add origin https://github.com/${{ github.repository }}.git
           git fetch --depth=1 origin "refs/heads/pompnet-branding"
           git checkout FETCH_HEAD
