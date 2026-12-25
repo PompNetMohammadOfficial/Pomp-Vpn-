@@ -16,7 +16,7 @@ data class DonationEntry(
 )
 
 /**
- * Crypto donation destinations for the About card (user order
+ * Verified support destinations for the About card (user order
  * 2026-12-21). The card and its dialogue ship now; each
  * address lands here exactly as Arman supplies it.
  *
@@ -32,30 +32,9 @@ data class DonationEntry(
  */
 object Donations {
 
-    val ENTRIES: List<DonationEntry> = listOf(
-        // Supplied by Arman 2026-12-21. Checksums verified:
-        // TRON Base58Check, BEP20 EIP-55 casing, and TON
-        // friendly-address CRC16. Keep every character exact.
-        DonationEntry(
-            coin = "USDT",
-            network = "TRC20",
-            address = "TM1af8sE86r61wqwpuicD46EK622FWDnut",
-        ),
-        DonationEntry(
-            coin = "USDT",
-            network = "BEP20",
-            address = "0xfbd156D521455C7438BB13112dDaEF7dD172a3e2",
-        ),
-        // Native coin of the TON network, renamed GRAM:
-        // both names stand so donors recognise it either
-        // way (user order 2026-12-21).
-        DonationEntry(
-            coin = "TON (GRAM)",
-            network = "TON",
-            address =
-                "UQDZaSqKVzSfV3LRy6zYwKjyaM02jKxVDFkvqFw-p4KH7Bp5",
-        ),
-    )
+    // No payment address or bank-card data is embedded in the app.
+    // Configure a verified payment-provider URL before enabling support.
+    val ENTRIES: List<DonationEntry> = emptyList()
 
     /**
      * The entries the dialogue may show: trimmed, and only
