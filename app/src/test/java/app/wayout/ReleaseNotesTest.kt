@@ -533,7 +533,7 @@ class L10nUpdateSubtitleTest {
     @Test
     fun persianSubtitleTranslatesBothSentences() {
         assertEquals(
-            "Pomp VPN 0.9.18-beta روی \u2066GitHub\u2069 منتشر شده است. " +
+            "\u2066Pomp VPN 0.9.18-beta\u2069 روی \u2066GitHub\u2069 منتشر شده است. " +
                 "نسخهٔ شما \u20660.9.17-beta\u2069 است.",
             L10n.updateSubtitle("0.9.18-beta", "0.9.17-beta", L10n.PERSIAN),
         )
