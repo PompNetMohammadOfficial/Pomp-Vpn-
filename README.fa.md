@@ -2,9 +2,9 @@
 
 <div align="center">
 
-**POMP NET MOHAMMAD · شبکه، اتوماسیون و مهندسی اتصال**
+**POMP VPN · محصول اختصاصی POMP NET MOHAMMAD**
 
-# POMP NET MOHAMMAD
+# Pomp VPN
 
 **فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال.**
 
