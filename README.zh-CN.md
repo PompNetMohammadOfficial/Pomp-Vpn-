@@ -11,7 +11,7 @@
 入口是走 MASQUE 的 WARP 隧道，你的代理配置串在它后面做出口。
 出口永远不会被直连，所有流量都先经过入口。
 
-[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/justVisiting992/WayOut/releases/tag/v0.9.19-beta)
+[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
 
 ![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-00838F?style=for-the-badge&labelColor=404040)
@@ -39,32 +39,9 @@
 
 ## <a id="download"></a>⬇️ 下载
 
-<div align="center">
+[**POMP NET MOHAMMAD 发布与下载**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-arm64-v8a.apk"><img alt="Download WayOut v0.9.19-beta arm64-v8a APK" src="https://img.shields.io/badge/DOWNLOAD-arm64--v8a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-armeabi-v7a.apk"><img alt="Download WayOut v0.9.19-beta armeabi-v7a APK" src="https://img.shields.io/badge/DOWNLOAD-armeabi--v7a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
-
-</div>
-
-支持 Android 10（API 29）及以上，arm64 和 armv7 的手机和平板都行。
-每个版本有两个 APK：`arm64-v8a` 适用于 2015 年以来几乎所有手机，
-`armeabi-v7a` 适用于更老的 32 位 ARM 手机。不确定选哪个，就先试
-arm64；装不上的手机会直接拒绝安装，那时再换 armv7 版。两个版本
-的门槛都是 Android 10，因为内置核心就是为它构建的；系统比这更老
-的话，不管是不是 armv7，都装不了 WayOut。旧版本在
-**[发布页面](https://github.com/justVisiting992/WayOut/releases)**。
-新版本可以直接覆盖安装旧版本，设置和保存的 WARP 身份都会保留。
-
-下载后可以验一下真伪：每个版本的 APK 都用同一张证书签名，
-SHA-256 指纹是
-`b18406d4cdbc2b867b85dbdcbcc92dbd7b06c5254342b87b16f77bc8f4754df6`。
-用 Android SDK build-tools 里的
-`apksigner verify --print-certs WayOut-*.apk` 就能查。指纹对不上，
-就不是 WayOut 的正式发布。
-
-> [!CAUTION]
-> 不要清除应用数据。那样会删掉保存的 WARP 身份，而重新注册很可能
-> 被网络掐断。
+独立签名、Android 构建和发布检查完成后，品牌版 APK 才会发布在此处。目前尚未发布可直接下载的 APK；请勿将上游项目 APK 当作 POMP NET 官方版本安装。
 
 ## <a id="screenshots"></a>📸 截图
 
