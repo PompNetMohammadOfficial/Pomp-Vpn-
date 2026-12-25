@@ -28,8 +28,7 @@ POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over
 POMP NET MOHAMMAD is an independently branded connection experience: a WARP-over-MASQUE entry chained to your selected proxy exit, with intelligent route handling.
 
 > [!IMPORTANT]
-> This is a public beta, in daily testing on a real network in Iran.
-> Reports with a shared log help the most.
+> **Release status: pre-release.** The source and download portal are available, and CI has built debug APKs. A signed public APK is not available yet. Do not treat CI debug artifacts as production releases.
 
 ## <a id="download"></a>⬇️ Download
 
@@ -165,8 +164,8 @@ You need JDK 17 and the Android SDK (platform 35, build-tools
 needed.
 
 ```sh
-git clone https://github.com/justVisiting992/WayOut.git
-cd WayOut
+git clone --branch pompnet-branding https://github.com/PompNetMohammadOfficial/Pomp-Vpn-.git
+cd Pomp-Vpn-
 ./scripts/fetch-cores.sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
@@ -195,6 +194,6 @@ version 3. The full text is in the [`LICENSE`](LICENSE) file.
 
 <div align="center">
 
-**WayOut** · seamless connection, one tap · [⬆️ Back to top](#wayout)
+**Pomp VPN** · engineered connectivity by POMP NET MOHAMMAD · [⬆️ Back to top](#pomp-vpn)
 
 </div>
