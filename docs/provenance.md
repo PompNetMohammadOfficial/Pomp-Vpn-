@@ -1,16 +1,30 @@
-# Provenance
+# Source provenance and project identity
 
-WayOut is AGPL-3.0-only. Official source, releases and
-signing identity are named in NOTICE and shown in the app
-About screen. Forks follow FORKING.md.
+Pomp VPN is a downstream, independently branded Android application
+maintained in this repository by POMP NET MOHAMMAD.
 
-On 2026-12-20 the project registered a private provenance
-codebook describing arbitrary design choices already present
-in this tree. Its SHA-256 commitment is:
+- Destination repository: https://github.com/PompNetMohammadOfficial/Pomp-Vpn-
+- Working branch: `pompnet-branding`
+- Upstream project: https://github.com/justVisiting992/WayOut
+- Application ID: `com.pompnetmohammad.vpn`
+- Product name: Pomp VPN
+- Public portal: https://pompnetmohammadofficial.github.io/Pomp-Vpn-/
+- Releases: https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases
 
-    e9fd0950e5236ca5e79875be7bd914690c3de2c8570fdde2efcb606a4936aa83
+This is a fork/rebrand, not a claim that the upstream project or its
+third-party components were originally written by POMP NET MOHAMMAD.
+Upstream copyright notices, AGPL-3.0-only terms, third-party notices
+and component licenses must remain available. See `NOTICE`,
+`LICENSE`, `FORKING.md`, `TRADEMARKS.md` and `licenses/`.
 
-The codebook itself stays private so it cannot be used as a
-removal checklist. If a renamed build ever disputes its
-ancestry, the codebook can be revealed and checked against
-this commitment, which predates the dispute.
+## Verification boundary
+
+CI has previously completed unit tests and debug APK build/ABI checks
+for a specific commit. That does not prove installation, live VPN
+connectivity, update compatibility, or production signing on a phone.
+The signed-release workflow requires repository Actions secrets and
+must verify the certificate fingerprint before publishing. Until a
+signed release exists, the project must be described as pre-release.
+
+Do not put private keystores, signing passwords, access tokens, user
+configurations, subscription URLs, or private keys in this repository.
