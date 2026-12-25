@@ -3,14 +3,14 @@
     <!-- Persian: the whole app typesets in Vazirmatn. The in-app
          language choice sets the fa locale (L10n.wrap), so this
          qualifier follows the setting, not the phone language. -->
-    <style name="Theme.WayOut" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.PompNet" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/wayout_window_bg</item>
         <item name="android:statusBarColor">@color/wayout_window_bg</item>
         <item name="android:navigationBarColor">@color/wayout_window_bg</item>
         <item name="android:fontFamily">@font/vazirmatn</item>
-        <item name="android:scrollViewStyle">@style/WayOut.NoScrollBars</item>
-        <item name="android:horizontalScrollViewStyle">@style/WayOut.NoScrollBars.Horizontal</item>
-        <item name="android:listViewStyle">@style/WayOut.NoScrollBars.List</item>
+        <item name="android:scrollViewStyle">@style/PompNet.NoScrollBars</item>
+        <item name="android:horizontalScrollViewStyle">@style/PompNet.NoScrollBars.Horizontal</item>
+        <item name="android:listViewStyle">@style/PompNet.NoScrollBars.List</item>
     </style>
 
     <!-- No visible scroll bars anywhere (user order
@@ -19,13 +19,13 @@
          Scrolling itself, touch and autoscroll are
          untouched; only the bar drawing is off. The
          creation sites also pin it in code. -->
-    <style name="WayOut.NoScrollBars" parent="android:Widget.Material.ScrollView">
+    <style name="PompNet.NoScrollBars" parent="android:Widget.Material.ScrollView">
         <item name="android:scrollbars">none</item>
     </style>
-    <style name="WayOut.NoScrollBars.Horizontal" parent="android:Widget.Material.HorizontalScrollView">
+    <style name="PompNet.NoScrollBars.Horizontal" parent="android:Widget.Material.HorizontalScrollView">
         <item name="android:scrollbars">none</item>
     </style>
-    <style name="WayOut.NoScrollBars.List" parent="android:Widget.Material.ListView">
+    <style name="PompNet.NoScrollBars.List" parent="android:Widget.Material.ListView">
         <item name="android:scrollbars">none</item>
     </style>
 </resources>
