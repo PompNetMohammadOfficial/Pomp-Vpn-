@@ -2,7 +2,7 @@
 
 [English 🇬🇧](README.md) · [<img src="docs/lion-and-sun-flag.svg" width="22" alt="Lion and sun flag"> پارسی](README.fa.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
 
-# POMP NET MOHAMMAD
+# Pomp VPN
 
 **工程化连接体验，智能而流畅。**
 
