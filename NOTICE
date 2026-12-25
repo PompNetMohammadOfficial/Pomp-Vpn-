@@ -23,3 +23,13 @@ road: keep this notice, publish your corresponding source,
 and give your build its own name, icon, package, signing key
 and update endpoint. TRADEMARKS.md says what the WayOut name
 and artwork are not.
+
+Pomp VPN is a separately branded downstream fork maintained in:
+https://github.com/PompNetMohammadOfficial/Pomp-Vpn-
+
+The Pomp VPN name, package identifier, artwork and signing identity
+are separate from WayOut. The upstream copyright and license notices
+above are retained; this fork does not claim ownership of upstream
+code or third-party components. Pomp VPN-specific changes are
+maintained by POMP NET MOHAMMAD. See FORKING.md, TRADEMARKS.md,
+licenses/ and docs/provenance.md for attribution and component details.
