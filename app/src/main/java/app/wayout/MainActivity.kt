@@ -6434,10 +6434,10 @@ class MainActivity : Activity() {
         })
         passport.addView(
             aboutRow(
-                R.drawable.ic_code, "Original project credit",
-                "Based on WayOut · AGPL-3.0-only · source on GitHub",
+                R.drawable.ic_code, "متن‌باز و مجوز",
+                "Pomp VPN · AGPL-3.0-only · اطلاعیه حقوق مؤلف و منبع",
                 aboutExternalIcon(),
-            ) { openExternal(Provenance.SOURCE_URL) },
+            ) { openExternal("https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/blob/main/docs/provenance.md") },
         )
         val forkSigningIdentity = "Independent Pomp VPN build by POMP NET MOHAMMAD"
         passport.addView(
