@@ -24,11 +24,10 @@ object Provenance {
     const val SOURCE_URL = "https://github.com/justVisiting992/WayOut"
     const val LICENSE_ID = "AGPL-3.0-only"
 
-    // Donations live in Donations.kt (user order 2026-12-21):
-    // the About card is always visible and opens the crypto
-    // dialogue, whose entries stay empty until Arman supplies
-    // the real addresses. Nothing donation-shaped belongs in
-    // the passport.
+    // This is an independently branded POMP NET MOHAMMAD fork.
+    // Upstream attribution remains visible and the upstream
+    // signing fingerprint is retained only as provenance data;
+    // it is not the signing identity of this fork.
 
     // Official release signing certificate, SHA-256. The same
     // pin scripts/pins.env enforces before publishing and both
