@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "WayOut"
+rootProject.name = "POMP NET MOHAMMAD"
 include(":app")
