@@ -1,51 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-  <title id="title">POMP VPN — POMP NET MOHAMMAD</title>
-  <desc id="desc">لوگوی رسمی پمپ وی‌پی‌ان با نماد شبکه، طیف آبی یخی و بنفش و هویت تیرهٔ پریمیوم</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#080c15"/>
-      <stop offset=".55" stop-color="#101525"/>
-      <stop offset="1" stop-color="#090b13"/>
-    </linearGradient>
-    <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e4f8ff"/>
-      <stop offset=".48" stop-color="#72d8ff"/>
-      <stop offset="1" stop-color="#8c8bff"/>
-    </linearGradient>
-    <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8bdcff"/>
-      <stop offset="1" stop-color="#a78bfa"/>
-    </linearGradient>
-    <radialGradient id="glow">
-      <stop offset="0" stop-color="#46c8ff" stop-opacity=".24"/>
-      <stop offset="1" stop-color="#46c8ff" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
-      <feGaussianBlur stdDeviation="13"/>
-    </filter>
-    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity=".5"/>
-    </filter>
-  </defs>
-  <rect x="8" y="8" width="1184" height="344" rx="38" fill="url(#bg)" stroke="#27364b" stroke-opacity=".85" stroke-width="2"/>
-  <circle cx="170" cy="180" r="180" fill="url(#glow)"/>
-  <circle cx="170" cy="180" r="110" fill="none" stroke="#75d9ff" stroke-opacity=".16" stroke-width="2" stroke-dasharray="4 12"/>
-  <circle cx="170" cy="180" r="88" fill="none" stroke="#9d8aff" stroke-opacity=".28" stroke-width="2"/>
-  <path d="M170 63 L259 111 V190 C259 247 220 285 170 309 C120 285 81 247 81 190 V111 Z" fill="#0c1422" stroke="url(#ice)" stroke-width="5" filter="url(#shadow)"/>
-  <path d="M133 245 V116 H184 C218 116 238 137 238 169 C238 201 217 221 184 221 H158" fill="none" stroke="url(#ice)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M158 221 L198 181" fill="none" stroke="url(#violet)" stroke-width="17" stroke-linecap="round"/>
-  <circle cx="133" cy="116" r="8" fill="#e4f8ff"/>
-  <circle cx="238" cy="169" r="8" fill="#a78bfa"/>
-  <circle cx="133" cy="245" r="8" fill="#72d8ff"/>
-  <path d="M267 110 L298 92 M267 250 L298 268" stroke="url(#violet)" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <circle cx="298" cy="92" r="5" fill="#8bdcff"/><circle cx="298" cy="268" r="5" fill="#a78bfa"/>
-  <g filter="url(#shadow)">
-    <text x="350" y="166" fill="#f3f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="94" font-weight="800" letter-spacing="5">POMP VPN</text>
-    <rect x="354" y="190" width="480" height="3" rx="2" fill="url(#ice)"/>
-    <text x="355" y="238" fill="#9bdfff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="5">NETWORK · AUTOMATION · DIGITAL ENGINEERING</text>
-    <text x="355" y="285" fill="#c6d0e2" font-family="Vazirmatn, Noto Sans Arabic, Tahoma, sans-serif" font-size="27" font-weight="600">فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال</text>
-    <text x="355" y="322" fill="#8b9ab2" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="16" letter-spacing="3">BY POMP NET MOHAMMAD</text>
-  </g>
-  <path d="M1080 70 C1125 105 1142 148 1130 194" fill="none" stroke="#7edbff" stroke-opacity=".18" stroke-width="2"/>
-  <circle cx="1080" cy="70" r="4" fill="#8bdcff" opacity=".8"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+<title id="title">POMP VPN — POMP NET MOHAMMAD</title><desc id="desc">نشان اختصاصی Pomp VPN؛ سپر شبکه با مسیر نوری و ضربان اتصال، هویت تیره با آبی یخی و بنفش.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#060910"/><stop offset=".55" stop-color="#111a2b"/><stop offset="1" stop-color="#090b14"/></linearGradient>
+ <linearGradient id="ice" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0fbff"/><stop offset=".45" stop-color="#70d7ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#72d8ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient>
+ <radialGradient id="aura"><stop stop-color="#55cfff" stop-opacity=".24"/><stop offset="1" stop-color="#55cfff" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="13"/></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".6"/></filter>
+</defs>
+<rect x="8" y="8" width="1184" height="404" rx="42" fill="url(#bg)" stroke="#31435d" stroke-opacity=".8" stroke-width="2"/>
+<circle cx="190" cy="210" r="185" fill="url(#aura)"/>
+<circle cx="190" cy="210" r="145" fill="none" stroke="#78d9ff" stroke-opacity=".15" stroke-width="2" stroke-dasharray="3 13"/>
+<circle cx="190" cy="210" r="119" fill="none" stroke="#a78bfa" stroke-opacity=".26" stroke-width="2"/>
+<circle cx="190" cy="210" r="99" fill="none" stroke="#8bdcff" stroke-opacity=".18" stroke-width="1"/>
+<path d="M190 74 294 128v93c0 70-48 118-104 146-56-28-104-76-104-146v-93z" fill="#0a1422" stroke="url(#ice)" stroke-width="6" filter="url(#shadow)"/>
+<path d="M148 287V132h61c39 0 64 23 64 59s-25 59-64 59h-31" fill="none" stroke="url(#ice)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m178 250 51-51" fill="none" stroke="url(#violet)" stroke-width="18" stroke-linecap="round"/>
+<path d="M115 210h25l14-25 19 52 21-40 16 13h43" fill="none" stroke="#f4fbff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+<circle cx="148" cy="132" r="8" fill="#f0fbff"/><circle cx="273" cy="191" r="8" fill="#a78bfa"/><circle cx="148" cy="287" r="8" fill="#72d8ff"/>
+<path d="M318 112 347 94M318 308l29 18" stroke="url(#violet)" stroke-width="3" stroke-linecap="round"/><circle cx="347" cy="94" r="5" fill="#8bdcff"/><circle cx="347" cy="326" r="5" fill="#a78bfa"/>
+<g filter="url(#shadow)">
+ <text x="390" y="178" fill="#f4f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="100" font-weight="850" letter-spacing="5">POMP VPN</text>
+ <rect x="397" y="204" width="510" height="4" rx="2" fill="url(#ice)"/>
+ <text x="398" y="258" fill="#9bdfff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="23" font-weight="700" letter-spacing="4">NETWORK · AUTOMATION · DIGITAL ENGINEERING</text>
+ <text x="398" y="315" fill="#eaf2ff" font-family="Vazirmatn,Noto Sans Arabic,Tahoma,sans-serif" font-size="30" font-weight="700">فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال</text>
+ <text x="400" y="359" fill="#8e9db5" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17" letter-spacing="4">BUILT BY POMP NET MOHAMMAD</text>
+</g>
+<path d="M1050 82c43 40 61 86 50 137" fill="none" stroke="#80dcff" stroke-opacity=".2" stroke-width="2"/><circle cx="1050" cy="82" r="5" fill="#8bdcff"/>
 </svg>
