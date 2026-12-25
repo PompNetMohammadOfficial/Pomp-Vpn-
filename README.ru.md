@@ -35,8 +35,9 @@
 хотите.
 
 > [!IMPORTANT]
-> Это публичная бета, которая каждый день тестируется на настоящей
-> сети в Иране. Больше всего помогают отчёты с приложенным логом.
+> **Статус: до публичного релиза.** Исходный код и портал доступны; CI
+> собирал тестовые Debug APK. Подписанный официальный APK пока не опубликован.
+> Не используйте Debug-артефакты как production-релиз.
 
 ## <a id="download"></a>⬇️ Скачать
 
@@ -171,8 +172,8 @@ AndroidX CameraX 1.5.3 и ZXing core 3.5.4, а шрифты это Vazirmatn
 нужно.
 
 ```sh
-git clone https://github.com/justVisiting992/WayOut.git
-cd WayOut
+git clone --branch pompnet-branding https://github.com/PompNetMohammadOfficial/Pomp-Vpn-.git
+cd Pomp-Vpn-
 ./scripts/fetch-cores.sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
@@ -195,14 +196,23 @@ cd WayOut
 локальная релизная сборка без хранилища ключей намеренно остаётся
 неподписанной.
 
+## 📚 Документация
+
+- [История изменений](CHANGELOG.md)
+- [Руководство участника](CONTRIBUTING.md)
+- [Политика безопасности](SECURITY.md)
+- [Происхождение исходного кода](docs/provenance.md)
+- [Статус проекта (فارسی)](docs/PROJECT-STATUS-FA.md)
+
 ## 📄 Лицензия
 
-WayOut это свободное программное обеспечение под лицензией GNU
-Affero General Public License версии 3. Полный текст в файле
-[`LICENSE`](LICENSE).
+Код WayOut распространяется по GNU Affero General Public License v3
+(AGPL-3.0-only). Этот репозиторий является отдельно брендированным форком
+Pomp VPN и сохраняет исходные уведомления об авторских правах и лицензии.
+Подробности: [NOTICE](NOTICE), [FORKING.md](FORKING.md), [licenses/](licenses/).
 
 <div align="center">
 
-**WayOut** · стабильное соединение в одно касание · [⬆️ Наверх](#wayout)
+**Pomp VPN** · POMP NET MOHAMMAD · [⬆️ Наверх](#pomp-vpn)
 
 </div>
