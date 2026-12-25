@@ -994,7 +994,7 @@ class MainActivity : Activity() {
         // stays; the size gives, not the words.
         titleColumn.addView(
             TextView(this).apply {
-                text = "POMP NET MOHAMMAD"
+                text = "Pomp VPN"
                 textSize = ts(DesignTokens.Type.Wordmark)
                 typeface = wordmarkFont
                 letterSpacing = DesignTokens.Type.WordmarkSpacing
@@ -6250,7 +6250,7 @@ class MainActivity : Activity() {
         }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(TextView(this).apply {
-            text = L10n.isolate("POMP NET MOHAMMAD " + BuildConfig.VERSION_NAME)
+            text = L10n.isolate("Pomp VPN · POMP NET MOHAMMAD " + BuildConfig.VERSION_NAME)
             gravity = Gravity.START
             textSize = DesignTokens.Type.Detail
             setTextColor(palette.onSurfaceVariant)
