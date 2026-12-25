@@ -123,26 +123,26 @@ class LanSharingDefaultTest {
         // With no address there is nothing to scan, so the
         // status names the connection alone, never Ready to
         // scan and never a scan instruction.
-        val connected = "WayOut is connected."
-        val disconnected = "WayOut is not connected. Connect first."
-        val connecting = "WayOut is connecting."
-        assertEquals("\u2066WayOut\u2069 وصل است.", L10n.translate(connected, L10n.PERSIAN))
-        assertEquals("WayOut 已连接。", L10n.translate(connected, L10n.CHINESE))
+        val connected = "Pomp VPN is connected."
+        val disconnected = "Pomp VPN is not connected. Connect first."
+        val connecting = "Pomp VPN is connecting."
+        assertEquals("Pomp VPN وصل است.", L10n.translate(connected, L10n.PERSIAN))
+        assertEquals("Pomp VPN 已连接。", L10n.translate(connected, L10n.CHINESE))
         assertEquals("WayOut подключён.", L10n.translate(connected, L10n.RUSSIAN))
         assertEquals(
-            "\u2066WayOut\u2069 وصل نیست. اول وصل شوید.",
+            "Pomp VPN وصل نیست. اول وصل شوید.",
             L10n.translate(disconnected, L10n.PERSIAN),
         )
-        assertEquals("WayOut 未连接。请先连接。", L10n.translate(disconnected, L10n.CHINESE))
+        assertEquals("Pomp VPN 未连接。请先连接。", L10n.translate(disconnected, L10n.CHINESE))
         assertEquals(
-            "WayOut не подключён. Сначала подключитесь.",
+            "Pomp VPN не подключён. Сначала подключитесь.",
             L10n.translate(disconnected, L10n.RUSSIAN),
         )
         assertEquals(
-            "\u2066WayOut\u2069 در حال وصل شدن است.",
+            "Pomp VPN در حال وصل شدن است.",
             L10n.translate(connecting, L10n.PERSIAN),
         )
-        assertEquals("WayOut 正在连接。", L10n.translate(connecting, L10n.CHINESE))
+        assertEquals("Pomp VPN 正在连接。", L10n.translate(connecting, L10n.CHINESE))
         assertEquals("WayOut подключается.", L10n.translate(connecting, L10n.RUSSIAN))
     }
 
