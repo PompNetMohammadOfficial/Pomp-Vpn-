@@ -4,17 +4,13 @@
 
 [<img src="docs/lion-and-sun-flag.svg" width="22" alt="پرچم شیر و خورشید"> پارسی](README.fa.md) · [English 🇬🇧](README.md) · [简体中文 🇨🇳](README.zh-CN.md) · [Русский 🇷🇺](README.ru.md)
 
-<img src="docs/icon.png" width="128" alt="آیکون WayOut">
+# POMP NET MOHAMMAD
 
-# WayOut
+**اتصالِ مهندسی‌شده؛ سریع، هوشمند، یک‌ضرب.**
 
-**اتصال بی‌وقفه، با یک ضربه.**
+POMP NET MOHAMMAD یک تجربهٔ مستقل برای مدیریت اتصال زنجیره‌ای است؛ ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، با مدیریت هوشمند مسیر و حفظ حریم اتصال.
 
-یک ورودی WARP روی MASQUE و کانفیگ شما زنجیره‌شده پشت آن به‌عنوان
-خروجی. خروجی هیچ‌وقت مستقیم گرفته نمی‌شود و همهٔ داده‌ها اول از
-ورودی رد می‌شوند.
-
-[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/justVisiting992/WayOut/releases/tag/v0.9.19-beta)
+[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
 
 ![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-00838F?style=for-the-badge&labelColor=404040)
@@ -35,11 +31,7 @@
 
 ---
 
-دکمهٔ اتصال را بزنید. WayOut ورودی را بالا می‌آورد، لیست کانفیگ‌ها را
-از داخل تونل می‌گیرد، کانفیگ‌ها را با ترتیب تصادفی بررسی می‌کند و
-اولین کانفیگی که جواب بدهد وصل می‌شود. اگر کشوری انتخاب کرده باشید،
-کشور خروجی قبل از اتصال ثابت می‌شود. لازم نیست دستی کانفیگ انتخاب
-کنید، مگر اینکه خودتان بخواهید.
+POMP NET MOHAMMAD یک تجربهٔ مستقل برای مدیریت اتصال زنجیره‌ای است؛ ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، با مدیریت هوشمند مسیر و حفظ حریم اتصال.
 
 > [!IMPORTANT]
 > این یک نسخهٔ آزمایشی عمومی است و هر روز روی شبکهٔ واقعی در ایران
@@ -57,35 +49,7 @@
 
 ## <a id="screenshots"></a>📸 عکس‌ها
 
-<table dir="rtl" align="center">
-<tr>
-<th align="center">پارسی</th>
-<th align="center">AMOLED</th>
-<th align="center">روشن</th>
-<th align="center">تیره</th>
-</tr>
-<tr>
-<td align="center"><img src="docs/screenshots/04-main-persian.png" width="200" alt="صفحهٔ اصلی پارسی"></td>
-<td align="center"><img src="docs/screenshots/03-main-amoled.png" width="200" alt="صفحهٔ اصلی AMOLED"></td>
-<td align="center"><img src="docs/screenshots/02-main-light.png" width="200" alt="صفحهٔ اصلی روشن"></td>
-<td align="center"><img src="docs/screenshots/01-main-dark.png" width="200" alt="صفحهٔ اصلی تیره"></td>
-</tr>
-</table>
-
-<table dir="rtl" align="center">
-<tr>
-<th align="center">مراحل اتصال</th>
-<th align="center">تست سرعت</th>
-<th align="center">تمیزی IP</th>
-<th align="center">کشور خروجی</th>
-</tr>
-<tr>
-<td align="center"><img src="docs/screenshots/08-session-steps.png" width="200" alt="مراحل اتصال"></td>
-<td align="center"><img src="docs/screenshots/07-speed-test.png" width="200" alt="تست سرعت"></td>
-<td align="center"><img src="docs/screenshots/06-ip-cleanness.png" width="200" alt="تمیزی IP"></td>
-<td align="center"><img src="docs/screenshots/05-exit-country.png" width="200" alt="کشور خروجی"></td>
-</tr>
-</table>
+تصاویر نسخهٔ اختصاصی پس از ساخت و ثبت اسکرین‌شات از APK پمپ نت منتشر می‌شوند؛ تصاویر نسخهٔ مبدأ به‌عنوان تصویر محصول پمپ نت استفاده نمی‌شوند.
 
 ## <a id="features"></a>✨ امکانات
 
