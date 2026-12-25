@@ -994,7 +994,7 @@ class MainActivity : Activity() {
         // stays; the size gives, not the words.
         titleColumn.addView(
             TextView(this).apply {
-                text = "WayOut"
+                text = "POMP NET MOHAMMAD"
                 textSize = ts(DesignTokens.Type.Wordmark)
                 typeface = wordmarkFont
                 letterSpacing = DesignTokens.Type.WordmarkSpacing
@@ -1010,7 +1010,7 @@ class MainActivity : Activity() {
         )
         titleColumn.addView(
             TextView(this).apply {
-                text = L10n.t("SEAMLESS CONNECTION")
+                text = if (L10n.isFa) "شبکه، اتوماسیون و مهندسی اتصال" else "NETWORK · AUTOMATION · DIGITAL ENGINEERING"
                 gravity = Gravity.START
                 textSize = ts(DesignTokens.Type.Label)
                 letterSpacing = if (L10n.language == L10n.ENGLISH) 0.18f else 0f
@@ -6250,7 +6250,7 @@ class MainActivity : Activity() {
         }
         val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         content.addView(TextView(this).apply {
-            text = L10n.isolate("WayOut " + BuildConfig.VERSION_NAME)
+            text = L10n.isolate("POMP NET MOHAMMAD " + BuildConfig.VERSION_NAME)
             gravity = Gravity.START
             textSize = DesignTokens.Type.Detail
             setTextColor(palette.onSurfaceVariant)
@@ -6286,15 +6286,9 @@ class MainActivity : Activity() {
             )
             setPadding(dp(18), dp(18), dp(18), dp(18))
         }
-        explanation.addView(sectionLabel("ABOUT WAYOUT"))
+        explanation.addView(sectionLabel(if (L10n.isFa) "دربارهٔ پمپ نت" else "ABOUT POMP NET"))
         explanation.addView(TextView(this).apply {
-            text = L10n.t("WayOut chains your configs through an Aether WARP " +
-                "MASQUE entry, so traffic reaches the exit config " +
-                "through the tunnel and never beside it. Pick a " +
-                "country, a saved exit, your own subscription, or " +
-                "let Automatic choose. The first config that answers " +
-                "and proves its exit serves, spares stay ready, and " +
-                "a stalled exit is switched without dropping the tunnel.")
+            text = if (L10n.isFa) "پمپ نت، اتصال امن و هوشمند را با زنجیره‌سازی ورودی WARP و خروجی کانفیگ فراهم می‌کند؛ کشور، اشتراک یا خروجی دلخواهت را انتخاب کن و مدیریت اتصال را به موتور هوشمند بسپار." else "POMP NET MOHAMMAD brings smart, chained connectivity with WARP entry and your selected exit. Choose a country, subscription or saved route and let the connection engine handle the rest."
             gravity = Gravity.START
             textSize = DesignTokens.Type.Body
             setTextColor(palette.onSurface)
@@ -6344,10 +6338,10 @@ class MainActivity : Activity() {
         )
         links.addView(
             aboutRow(
-                R.drawable.ic_share, "Telegram channel",
-                "Discuss the app, report issues, request features",
+                R.drawable.ic_share, "POMP NET Telegram",
+                "News, support and feature requests",
                 aboutExternalIcon(),
-            ) { openExternal("https://t.me/WayOut_Proxy") },
+            ) { openExternal("https://t.me/pompnet") },
         )
         val checkRow = aboutRow(
             R.drawable.ic_system_update, "Check for updates",
@@ -6418,22 +6412,16 @@ class MainActivity : Activity() {
         })
         passport.addView(
             aboutRow(
-                R.drawable.ic_code, "Upstream",
-                "WayOut, AGPL-3.0-only, source on GitHub",
+                R.drawable.ic_code, "Original project credit",
+                "Based on WayOut · AGPL-3.0-only · source on GitHub",
                 aboutExternalIcon(),
             ) { openExternal(Provenance.SOURCE_URL) },
         )
-        val official = Provenance.isOfficialCert(
-            Provenance.installedCertSha256(this),
-        )
+        val forkSigningIdentity = "Independent POMP NET MOHAMMAD build"
         passport.addView(
             aboutRow(
                 R.drawable.ic_system_update, "Signing identity",
-                if (official) {
-                    "Official WayOut signing key"
-                } else {
-                    "Different signing identity"
-                },
+                forkSigningIdentity,
             ) { },
         )
         passport.addView(
@@ -6480,8 +6468,7 @@ class MainActivity : Activity() {
             dp(DesignTokens.Radius.Card + 8).toFloat(),
         )
         card.elevation = dp(4).toFloat()
-        card.contentDescription = L10n.t("Support Me") +
-            ". " + L10n.t("WayOut needs your love")
+        card.contentDescription = if (L10n.isFa) "حمایت از پروژهٔ پمپ نت محمد" else "Support POMP NET MOHAMMAD"
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -6519,14 +6506,14 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         texts.addView(TextView(this).apply {
-            text = L10n.t("Support Me")
+            text = if (L10n.isFa) "حمایت از پمپ نت" else "SUPPORT POMP NET"
             gravity = Gravity.START
             textSize = DesignTokens.Type.SheetTitle
             typeface = rajdhaniBold
             setTextColor(card.onCardColor)
         })
         texts.addView(TextView(this).apply {
-            text = L10n.t("WayOut needs your love")
+            text = if (L10n.isFa) "با حمایتت، توسعه ادامه پیدا می‌کند" else "Help us build what comes next"
             gravity = Gravity.START
             textSize = DesignTokens.Type.Detail
             setTextColor(card.onCardColor)
@@ -6600,7 +6587,7 @@ class MainActivity : Activity() {
         }
         content.addView(TextView(this).apply {
             text = L10n.t(
-                "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation.",
+                if (L10n.isFa) "این پروژه با تلاش مستقل توسعه داده می‌شود. اگر از آن استفاده می‌کنی، با حمایت از توسعهٔ پمپ نت به ادامهٔ مسیر و بهترشدن امکانات کمک کن." else "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience.",
             )
             gravity = Gravity.START
             textSize = DesignTokens.Type.Body
@@ -6636,7 +6623,7 @@ class MainActivity : Activity() {
             )
             empty.addView(
                 TextView(this).apply {
-                    text = L10n.t("Donation addresses are coming soon.")
+                    text = if (L10n.isFa) "درگاه امن حمایت مالی به‌زودی معرفی می‌شود." else "A secure support link will be published soon."
                     gravity = Gravity.CENTER
                     textSize = DesignTokens.Type.Body
                     typeface = rajdhaniSemiBold
@@ -6671,7 +6658,7 @@ class MainActivity : Activity() {
             )
         }
         finishCenterPanel(
-            session, "Support Me", content, OverlayKind.DONATION,
+            session, if (L10n.isFa) "حمایت از پروژه" else "Support POMP NET", content, OverlayKind.DONATION,
         )
     }
 
