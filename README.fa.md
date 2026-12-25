@@ -10,7 +10,7 @@
 
 [🌐 **مشاهدهٔ پورتال دانلود و پشتیبانی Pomp VPN**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/tree/pompnet-branding/docs)
 
-**Pomp VPN** اپلیکیشن اختصاصی تیم POMP NET MOHAMMAD است؛ با هویت بصری مستقل، رابط فارسی و طراحی تیرهٔ پریمیوم. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
+**Pomp VPN** اپلیکیشن اختصاصی تیم POMP NET MOHAMMAD است؛ با هویت بصری مستقل، رابط فارسی و طراحی تیرهٔ پریمیوم. ورودی WARP روی MASQUE و خروجی کانفیگ انتخابی، در یک زنجیرهٔ مدیریت‌شده کنار هم قرار می‌گیرند.
 
 [![POMP NET](https://img.shields.io/badge/POMP_NET-MOHAMMAD-8BCFFF?style=for-the-badge&labelColor=06070B)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
