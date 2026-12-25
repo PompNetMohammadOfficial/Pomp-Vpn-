@@ -83,7 +83,7 @@ object L10n {
         // of the phone's system language. A language explicitly
         // selected by the user remains authoritative on every launch.
         if (saved != null) {
-            return if (saved in SUPPORTED) saved else ENGLISH
+            return if (saved in SUPPORTED) saved else PERSIAN
         }
         return PERSIAN
     }
