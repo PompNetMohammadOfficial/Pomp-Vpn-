@@ -128,7 +128,7 @@ class LanSharingDefaultTest {
         val connecting = "Pomp VPN is connecting."
         assertEquals("\u2066Pomp VPN\u2069 وصل است.", L10n.translate(connected, L10n.PERSIAN))
         assertEquals("Pomp VPN 已连接。", L10n.translate(connected, L10n.CHINESE))
-        assertEquals("WayOut подключён.", L10n.translate(connected, L10n.RUSSIAN))
+        assertEquals("Pomp VPN подключён.", L10n.translate(connected, L10n.RUSSIAN))
         assertEquals(
             "\u2066Pomp VPN\u2069 وصل نیست. اول وصل شوید.",
             L10n.translate(disconnected, L10n.PERSIAN),
@@ -143,7 +143,7 @@ class LanSharingDefaultTest {
             L10n.translate(connecting, L10n.PERSIAN),
         )
         assertEquals("Pomp VPN 正在连接。", L10n.translate(connecting, L10n.CHINESE))
-        assertEquals("WayOut подключается.", L10n.translate(connecting, L10n.RUSSIAN))
+        assertEquals("Pomp VPN подключается.", L10n.translate(connecting, L10n.RUSSIAN))
     }
 
     @Test
