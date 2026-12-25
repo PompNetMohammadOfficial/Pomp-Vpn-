@@ -10611,8 +10611,21 @@ class MainActivity : Activity() {
                 // flag says (vendor and API 37 unknown):
                 // neutral fallback to About phone, where
                 // Build number lives, then a plain toast.
+                val highlightKey = ":settings:fragment_args_key"
+                val mockLocationKey = "mock_location_app"
+                val developerOptions = Intent(
+                    Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
+                ).apply {
+                    putExtra(highlightKey, mockLocationKey)
+                    putExtra(
+                        ":settings:show_fragment_args",
+                        Bundle().apply {
+                            putString(highlightKey, mockLocationKey)
+                        },
+                    )
+                }
                 val opened = runCatching {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))
+                    startActivity(developerOptions)
                 }.isSuccess || runCatching {
                     startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS))
                 }.isSuccess
