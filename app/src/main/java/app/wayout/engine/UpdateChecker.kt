@@ -315,7 +315,7 @@ object UpdateChecker {
             val response = SocksHttp.get(
                 socksPort, "api.github.com", RELEASES_PATH,
                 UpdateCheckPolicy.TUNNEL_TOTAL_TIMEOUT_MS,
-                userAgent = "WayOut",
+                userAgent = "POMP NET MOHAMMAD",
                 connectTimeoutMs = UpdateCheckPolicy.TUNNEL_CONNECT_TIMEOUT_MS,
             )
             if (response.body.length > MAX_BODY_BYTES) throw IOException("body too large")
@@ -344,7 +344,7 @@ object UpdateChecker {
         try {
             connection.connectTimeout = UpdateCheckPolicy.DIRECT_CONNECT_TIMEOUT_MS
             connection.readTimeout = UpdateCheckPolicy.DIRECT_READ_TIMEOUT_MS
-            connection.setRequestProperty("User-Agent", "WayOut")
+            connection.setRequestProperty("User-Agent", "POMP NET MOHAMMAD")
             connection.setRequestProperty("Accept", "application/vnd.github+json")
             // The engine may have started while this check was
             // being set up: re-ask before any byte goes direct.
