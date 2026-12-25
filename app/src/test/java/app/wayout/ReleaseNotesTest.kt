@@ -514,7 +514,7 @@ class L10nUpdateSubtitleTest {
     @Test
     fun englishSubtitleReadsWhole() {
         assertEquals(
-            "WayOut 0.9.18-beta is on GitHub. You have 0.9.17-beta.",
+            "Pomp VPN 0.9.18-beta is on GitHub. You have 0.9.17-beta.",
             L10n.updateSubtitle("0.9.18-beta", "0.9.17-beta", L10n.ENGLISH),
         )
     }
@@ -533,7 +533,7 @@ class L10nUpdateSubtitleTest {
     @Test
     fun persianSubtitleTranslatesBothSentences() {
         assertEquals(
-            "\u2066WayOut 0.9.18-beta\u2069 روی \u2066GitHub\u2069 منتشر شده است. " +
+            "Pomp VPN 0.9.18-beta روی \u2066GitHub\u2069 منتشر شده است. " +
                 "نسخهٔ شما \u20660.9.17-beta\u2069 است.",
             L10n.updateSubtitle("0.9.18-beta", "0.9.17-beta", L10n.PERSIAN),
         )
@@ -542,11 +542,11 @@ class L10nUpdateSubtitleTest {
     @Test
     fun chineseAndRussianSubtitlesTranslateBothSentences() {
         assertEquals(
-            "WayOut 0.9.18-beta 已发布到 GitHub。你当前是 0.9.17-beta 版。",
+            "Pomp VPN 0.9.18-beta 已发布到 GitHub。你当前是 0.9.17-beta 版。",
             L10n.updateSubtitle("0.9.18-beta", "0.9.17-beta", L10n.CHINESE),
         )
         assertEquals(
-            "WayOut 0.9.18-beta уже на GitHub. У вас 0.9.17-beta.",
+            "Pomp VPN 0.9.18-beta уже на GitHub. У вас 0.9.17-beta.",
             L10n.updateSubtitle("0.9.18-beta", "0.9.17-beta", L10n.RUSSIAN),
         )
     }
