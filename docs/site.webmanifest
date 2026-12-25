@@ -1,0 +1,27 @@
+{
+  "name": "Pomp VPN — پورتال رسمی POMP NET",
+  "short_name": "Pomp VPN",
+  "description": "مرکز رسمی دانلود، راهنما و پشتیبانی Pomp VPN",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070910",
+  "theme_color": "#080b12",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pomp-vpn-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
