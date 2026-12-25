@@ -32,8 +32,7 @@
 翻配置、挑配置，除非你就想自己挑。
 
 > [!IMPORTANT]
-> 这是公开测试版，每天都在伊朗的真实网络上实测。如果你遇到问题，
-> 附上分享出来的日志，帮我定位问题最有用。
+> **发布状态：尚未公开正式发布。** 源码和下载门户已提供，CI 曾成功构建测试版 Debug APK；正式签名 APK 尚未发布。请勿将 Debug 构建当作正式版本。
 
 ## <a id="download"></a>⬇️ 下载
 
@@ -155,8 +154,8 @@ core 3.5.4，字体是 Vazirmatn 和 Rajdhani。它们的许可证文本在
 35.0.0）。Gradle wrapper 已经提交在仓库里，不用另外安装 Gradle。
 
 ```sh
-git clone https://github.com/justVisiting992/WayOut.git
-cd WayOut
+git clone --branch pompnet-branding https://github.com/PompNetMohammadOfficial/Pomp-Vpn-.git
+cd Pomp-Vpn-
 ./scripts/fetch-cores.sh
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
@@ -175,13 +174,23 @@ Debug APK 在 `app/build/outputs/apk/debug/`，每个 ABI 一个。
 正式版只在 GitHub Actions 里签名；本地没有 keystore 时构建出的
 正式版故意保持未签名。
 
+## 📚 项目文档
+
+- [更新日志](CHANGELOG.md)
+- [贡献指南](CONTRIBUTING.md)
+- [安全政策](SECURITY.md)
+- [源码来源与项目状态](docs/provenance.md)
+- [项目状态（波斯语）](docs/PROJECT-STATUS-FA.md)
+
 ## 📄 许可证
 
-WayOut 是自由软件，采用 GNU Affero General Public License
-第 3 版。全文见 [`LICENSE`](LICENSE) 文件。
+上游 WayOut 代码采用 GNU Affero General Public License v3
+（AGPL-3.0-only）。本仓库是独立品牌的 Pomp VPN 下游分支，
+并保留上游版权声明、许可证及第三方组件许可。详情见
+[NOTICE](NOTICE)、[FORKING.md](FORKING.md) 和 [licenses/](licenses/)。
 
 <div align="center">
 
-**WayOut** · 点一下，就连上 · [⬆️ 回到顶部](#wayout)
+**Pomp VPN** · POMP NET MOHAMMAD · [⬆️ 回到顶部](#pomp-vpn)
 
 </div>
