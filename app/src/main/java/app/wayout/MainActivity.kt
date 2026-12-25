@@ -6353,15 +6353,15 @@ class MainActivity : Activity() {
         )
         links.addView(
             aboutRow(
-                R.drawable.ic_share, "POMP NET Community",
-                "News, support and feature requests",
+                R.drawable.ic_share, if (L10n.isFa) "گروه پمپ نت" else "POMP NET Community",
+                if (L10n.isFa) "گفتگو و ارتباط با کاربران" else "News, support and feature requests",
                 aboutExternalIcon(),
             ) { openExternal("https://t.me/pompnett") },
         )
         links.addView(
             aboutRow(
-                R.drawable.ic_code, "POMP NET Website",
-                "Official website and project information",
+                R.drawable.ic_code, if (L10n.isFa) "وب‌سایت رسمی" else "POMP NET Website",
+                if (L10n.isFa) "معرفی پروژه و خدمات پمپ نت" else "Official website and project information",
                 aboutExternalIcon(),
             ) { openExternal("https://pompnet.paroond.ir/") },
         )
