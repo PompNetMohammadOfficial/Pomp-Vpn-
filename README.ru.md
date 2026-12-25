@@ -12,7 +12,7 @@
 выхода. К выходу напрямую соединение никогда не идёт. Сначала всё
 проходит через вход.
 
-[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/justVisiting992/WayOut/releases/tag/v0.9.19-beta)
+[![Version](https://img.shields.io/badge/version-v0.9.19--beta-0ea472?style=for-the-badge&labelColor=404040)](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-orange?style=for-the-badge&labelColor=404040)](LICENSE)
 
 ![Entry](https://img.shields.io/badge/ENTRY-WARP_MASQUE-00838F?style=for-the-badge&labelColor=404040)
@@ -42,36 +42,9 @@
 
 ## <a id="download"></a>⬇️ Скачать
 
-<div align="center">
+[**Релизы и загрузки POMP NET MOHAMMAD**](https://github.com/PompNetMohammadOfficial/Pomp-Vpn-/releases)
 
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-arm64-v8a.apk"><img alt="Download WayOut v0.9.19-beta arm64-v8a APK" src="https://img.shields.io/badge/DOWNLOAD-arm64--v8a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
-<a href="https://github.com/justVisiting992/WayOut/releases/download/v0.9.19-beta/WayOut-v0.9.19-beta-armeabi-v7a.apk"><img alt="Download WayOut v0.9.19-beta armeabi-v7a APK" src="https://img.shields.io/badge/DOWNLOAD-armeabi--v7a_v0.9.19--beta-1F7A3D?style=for-the-badge&logo=android&logoColor=3DDC84&labelColor=404040"></a>
-
-</div>
-
-Android 10 (API 29) и новее, телефоны и планшеты на arm64 и armv7.
-В каждом релизе два APK: `arm64-v8a` почти для всех телефонов,
-выпущенных с 2015 года, и `armeabi-v7a` для более старых 32-битных
-ARM-телефонов. Если не уверены, сначала попробуйте arm64: на телефон,
-который не сможет его запустить, он просто не установится, и тогда
-ваш вариант armv7. Для обоих нужен как минимум Android 10: встроенные
-ядра собраны именно под него, поэтому на более старом Android WayOut
-не установится вообще, ни armv7, ни какой-либо другой. Старые версии
-лежат на
-**[странице релизов](https://github.com/justVisiting992/WayOut/releases)**.
-Обновление ставится поверх старой версии, настройки и сохранённая
-личность WARP при этом остаются.
-
-Проверьте скачанный файл: все релизные APK подписаны одним и тем же
-сертификатом, его отпечаток SHA-256:
-`b18406d4cdbc2b867b85dbdcbcc92dbd7b06c5254342b87b16f77bc8f4754df6`.
-Проверить можно командой `apksigner verify --print-certs WayOut-*.apk`
-из build-tools Android SDK. Другой отпечаток означает, что это не
-релиз WayOut.
-
-> [!CAUTION]
-> Не очищайте данные приложения. Так удалится сохранённая личность
-> WARP, а новую регистрацию сеть может и не пропустить.
+Фирменный APK появится здесь после настройки независимой подписи, сборки Android и проверок выпуска. Прямой APK пока не опубликован; не устанавливайте APK исходного проекта как официальный выпуск POMP NET.
 
 ## <a id="screenshots"></a>📸 Скриншоты
 
