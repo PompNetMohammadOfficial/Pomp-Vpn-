@@ -40,7 +40,7 @@ object GpsSpoofPolicy {
         }
     }
 
-    enum class Source { FOLLOW_EXIT, PICKED }
+    enum class Source { FOLLOW_EXIT, PICKED, UNKNOWN }
 
     /** What the user saved. Picked is null when no valid point stands. */
     data class Desired(
@@ -67,6 +67,7 @@ object GpsSpoofPolicy {
         PROVIDER_FAILED,
         LOCATION_OFF,
         STAND_DOWN_PROXY_SPLIT,
+        INVALID_SOURCE,
     }
 
     /** The session facts one reconcile judges. */
@@ -169,6 +170,7 @@ object GpsSpoofPolicy {
                 point = desired.picked ?: return standDown(Standing.INVALID_PICKED)
                 identity = "picked"
             }
+            Source.UNKNOWN -> return standDown(Standing.INVALID_SOURCE)
             Source.FOLLOW_EXIT -> {
                 country = facts.exitCountry.trim().uppercase()
                 if (country.isEmpty()) {
@@ -240,8 +242,11 @@ object GpsSpoofPolicy {
     }
 
     /** Stored source text reads back safe: unknown is follow-exit, never a guess. */
-    fun sourceOf(stored: String?): Source =
-        if (stored?.trim()?.lowercase() == "picked") Source.PICKED else Source.FOLLOW_EXIT
+    fun sourceOf(stored: String?): Source = when (stored?.trim()?.lowercase()) {
+        "picked" -> Source.PICKED
+        "follow", "follow_exit", null, "" -> Source.FOLLOW_EXIT
+        else -> Source.UNKNOWN
+    }
 
     fun storedSource(source: Source): String =
         if (source == Source.PICKED) "picked" else "follow"
