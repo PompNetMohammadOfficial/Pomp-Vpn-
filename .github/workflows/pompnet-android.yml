@@ -1,6 +1,17 @@
 name: Pomp VPN Android verification
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'gradlew'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/**'
+      - '.github/workflows/pompnet-android.yml'
   push:
     branches: [main, 'integration/**']
     paths:
