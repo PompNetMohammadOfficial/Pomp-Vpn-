@@ -56,6 +56,14 @@ object L10n {
     var language: String = ENGLISH
         private set
 
+    // load and save race in real life: the activity wraps its
+    // base context while the VPN service loads for its
+    // notification, and a first-launch load persisting its
+    // system result must never overwrite a manual save that
+    // landed between its read and its write. One lock makes
+    // read, resolve, persist and the standing value atomic.
+    private val languageLock = Any()
+
     val isFa: Boolean get() = language == PERSIAN
 
     /** Display font road: Persian Vazirmatn, Chinese and Russian platform sans. */
@@ -69,39 +77,68 @@ object L10n {
     /**
      * Pure resolution, unit-tested: a saved manual choice always
      * wins; with none saved, the primary system locale decides.
+     * Tags are read the way platforms actually hand them over:
+     * any case, underscore or hyphen separators, a region or
+     * extension after the language, and the ISO 639-2/3 codes
+     * (fas and per, rus, zho and chi, eng) beside the two
+     * letter forms, so a saved "FA", "fa_IR" or "fas" is the
+     * Persian choice it plainly is instead of English.
      * Persian in any variant opens Persian, Russian opens
-     * Russian, Simplified Chinese (zh-Hans, or zh in CN, SG or
-     * MY) opens Chinese. Traditional Chinese (zh-Hant, TW, HK,
-     * MO) and everything else open English: the app ships
-     * Simplified only and never claims a script it does not
-     * carry. A bare zh with no script or region is Simplified,
-     * the common Android default for that tag.
+     * Russian. For Chinese the script subtag decides first:
+     * zh-Hans opens Chinese even in a Traditional region, and
+     * zh-Hant opens English even in a Simplified one, because
+     * the app ships Simplified only and never claims a script
+     * it does not carry. With no script subtag, zh in TW, HK
+     * or MO is Traditional and opens English; zh anywhere
+     * else, and a bare zh, the common Android default for
+     * that tag, open Chinese. A blank saved value is no
+     * choice at all and falls through to the system tag; a
+     * saved choice this app does not carry opens English and
+     * still wins over the system.
      */
-    @Suppress("UNUSED_PARAMETER")
     fun resolveLanguage(saved: String?, systemLanguage: String?): String {
-        // Pomp VPN opens in Persian on a fresh install, regardless
-        // of the phone's system language. A language explicitly
-        // selected by the user remains authoritative on every launch.
-        if (saved != null) {
-            return if (saved in SUPPORTED) saved else PERSIAN
+        val savedTag = normalizeTag(saved)
+        if (savedTag.isNotEmpty()) {
+            return languageOfTag(savedTag) ?: ENGLISH
         }
-        return PERSIAN
+        return languageOfTag(normalizeTag(systemLanguage)) ?: ENGLISH
+    }
+
+    private fun normalizeTag(raw: String?): String =
+        raw?.trim()?.lowercase(Locale.ROOT)
+            ?.replace('_', '-')?.replace(" ", "").orEmpty()
+
+    /** The app language one normalized tag names, or null. */
+    private fun languageOfTag(tag: String): String? {
+        val parts = tag.split('-').filter { it.isNotEmpty() }
+        return when (parts.firstOrNull()) {
+            PERSIAN, "fas", "per" -> PERSIAN
+            RUSSIAN, "rus" -> RUSSIAN
+            ENGLISH, "eng" -> ENGLISH
+            CHINESE, "zho", "chi" -> when {
+                "hans" in parts -> CHINESE
+                "hant" in parts -> ENGLISH
+                parts.any { it in setOf("tw", "hk", "mo") } -> ENGLISH
+                else -> CHINESE
+            }
+            else -> null
+        }
     }
 
     /** The platform locale one app language wears. */
-    fun localeFor(lang: String): Locale = when (lang) {
+    fun localeFor(lang: String): Locale = when (resolveLanguage(lang, null)) {
         PERSIAN -> Locale(PERSIAN)
         CHINESE -> Locale.SIMPLIFIED_CHINESE
         RUSSIAN -> Locale(RUSSIAN)
         else -> Locale(ENGLISH)
     }
 
-    fun load(context: Context): String {
+    fun load(context: Context): String = synchronized(languageLock) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val saved = prefs.safeString(KEY_LANGUAGE, null)
-        if (saved != null) {
+        if (!saved.isNullOrBlank()) {
             language = resolveLanguage(saved, null)
-            return language
+            return@synchronized language
         }
         // First launch, no manual choice yet: the standard
         // platform road is the primary locale of the system
@@ -109,29 +146,39 @@ object L10n {
         // API 24 and up; the app floor is API 29). The result is
         // persisted so the first-launch language is stable, and
         // save() overwrites it the moment the user chooses.
+        // The whole read, resolve and persist runs under the
+        // lock above, so a concurrent save cannot be undone
+        // by a first-launch result resolved from a stale read.
         val locales = context.resources.configuration.locales
         val systemLanguage = if (locales.isEmpty) null else locales[0].toLanguageTag()
         language = resolveLanguage(null, systemLanguage)
         prefs.edit().putString(KEY_LANGUAGE, language).apply()
-        return language
+        language
     }
 
     fun save(context: Context, lang: String) {
-        language = if (lang in SUPPORTED) lang else ENGLISH
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putString(KEY_LANGUAGE, language).apply()
+        synchronized(languageLock) {
+            language = resolveLanguage(lang, null)
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_LANGUAGE, language).apply()
+        }
     }
 
     /**
      * Wrap a base context in the chosen locale, so layout
      * direction, resource qualifiers (values-fa theme with the
      * Vazirmatn font family) and platform country names follow
-     * the in-app choice instead of the phone's language.
+     * the in-app choice instead of the phone's language. The
+     * process default locale is deliberately not mutated:
+     * that global belongs to the phone, every WayOut road
+     * that needs the app language names it explicitly
+     * (localeFor, the tables below), and a silent setDefault
+     * here changed formatting and casing in code that never
+     * asked for the app language.
      */
     fun wrap(base: Context): Context {
         load(base)
         val locale = localeFor(language)
-        Locale.setDefault(locale)
         val config = Configuration(base.resources.configuration)
         config.setLocale(locale)
         config.setLayoutDirection(locale)
@@ -146,20 +193,34 @@ object L10n {
      */
     fun countryName(code: String, english: String): String {
         if (language == ENGLISH) return english
-        val name = Locale("", code.uppercase())
-            .getDisplayCountry(localeFor(language))
-        return if (name.isNullOrBlank() ||
-            name.equals(code, ignoreCase = true)
-        ) english else name
+        return countryNameIn(code, language, english)
     }
 
-    /** Country name in a named language, for pattern builders. */
-    private fun countryNameIn(code: String, lang: String): String {
-        val name = Locale("", code.uppercase())
+    /**
+     * Country name in a named language, for pattern builders:
+     * the named language decides, never the standing one, so
+     * a Persian sentence built while another language stands
+     * still names its countries in Persian. The code is
+     * trimmed, case-folded in the root locale and the UK
+     * alias reads as GB, the code the platform data carries.
+     * An unknown code falls back to [fallback], by default
+     * the normalized code itself.
+     */
+    internal fun countryNameIn(
+        code: String,
+        lang: String,
+        fallback: String = code.trim().uppercase(Locale.ROOT),
+    ): String {
+        val normalized = code.trim().uppercase(Locale.ROOT)
+            .let { if (it == "UK") "GB" else it }
+        if (normalized.length != 2 || !normalized.all { it in 'A'..'Z' }) {
+            return fallback
+        }
+        val name = Locale("", normalized)
             .getDisplayCountry(localeFor(lang))
         return if (name.isNullOrBlank() ||
-            name.equals(code, ignoreCase = true)
-        ) code else name
+            name.equals(normalized, ignoreCase = true)
+        ) fallback else name
     }
 
     /** Persian digits for counts in prose; technical values keep Latin digits. */
@@ -172,52 +233,104 @@ object L10n {
      * sign, then Persian number, then English unit). The
      * LTR isolate keeps that visual order inside the RTL
      * paragraph; without it bidi puts the unit before the
-     * number. English mode passes the string through.
+     * number. A Unicode minus is read as the sign it is and
+     * a thousands comma between digits takes the Persian
+     * separator, so a signed or grouped value localizes the
+     * same way a plain one does. Other languages pass the
+     * string through.
      */
-    fun counter(text: String): String {
-        if (!isFa) return text
-        return "\u2066" + faNum(text).replace('.', '٫') + "\u2069"
+    fun counter(text: String): String = counter(text, language)
+
+    internal fun counter(text: String, lang: String): String {
+        if (resolveLanguage(lang, null) != PERSIAN) return text
+        val grouped = text.replace('\u2212', '-')
+            .replace(Regex("""(?<=\d),(?=\d)"""), "\u066c")
+        return "\u2066" + faNum(grouped).replace('.', '\u066b') + "\u2069"
     }
 
     /** A count in prose digits: Persian digits in Persian. */
-    fun count(n: Int): String =
-        if (isFa) faNum(n.toString()) else n.toString()
+    fun count(n: Int): String = count(n, language)
+
+    internal fun count(n: Int, lang: String): String =
+        if (resolveLanguage(lang, null) == PERSIAN) {
+            faNum(n.toString())
+        } else {
+            n.toString()
+        }
 
     /**
      * A gauge percent as one localized unit. Persian
      * reads the percent sign first with Persian digits;
      * the raw Latin form stood unlocalized on line 3 in
      * every language and its sign jumped sides in RTL.
+     * A negative percent keeps its sign at the very front,
+     * before the percent sign, instead of stranding it
+     * between the sign and the digits.
      */
-    fun percent(n: Int): String = when (language) {
-        PERSIAN -> "\u066a" + faNum(n.toString())
-        else -> "$n%"
-    }
+    fun percent(n: Int): String = percent(n, language)
+
+    internal fun percent(n: Int, lang: String): String =
+        if (resolveLanguage(lang, null) == PERSIAN) {
+            // Logical order digits then sign (CLDR fa):
+            // sign-first logical rendered the sign at the
+            // far side of the digits in an RTL paragraph.
+            if (n < 0) {
+                "-" + faNum(n.toString().drop(1)) + "\u066a"
+            } else {
+                faNum(n.toString()) + "\u066a"
+            }
+        } else {
+            "$n%"
+        }
 
     /** A canvas gauge number: localized digits, no isolate. */
-    fun gaugeNumber(text: String): String =
-        if (isFa) faNum(text).replace('.', '\u066b') else text
+    fun gaugeNumber(text: String): String = gaugeNumber(text, language)
 
-    /** A short age: 5s, 3m, 2h in the standing language. */
-    fun ago(seconds: Long): String = when {
-        seconds < 5 -> t("Just now")
-        seconds < 60 -> when (language) {
-            PERSIAN -> faNum(seconds.toString()) + " \u062b\u0627\u0646\u06cc\u0647"
-            CHINESE -> "$seconds \u79d2"
-            RUSSIAN -> "$seconds \u0441"
-            else -> "${seconds}s"
+    internal fun gaugeNumber(text: String, lang: String): String =
+        if (resolveLanguage(lang, null) == PERSIAN) {
+            val grouped = text.replace('\u2212', '-')
+                .replace(Regex("""(?<=\d),(?=\d)"""), "\u066c")
+            faNum(grouped).replace('.', '\u066b')
+        } else {
+            text
         }
-        seconds < 3600 -> when (language) {
-            PERSIAN -> faNum((seconds / 60).toString()) + " \u062f\u0642\u06cc\u0642\u0647"
-            CHINESE -> "${seconds / 60} \u5206\u949f"
-            RUSSIAN -> "${seconds / 60} \u043c\u0438\u043d"
-            else -> "${seconds / 60}m"
-        }
-        else -> when (language) {
-            PERSIAN -> faNum((seconds / 3600).toString()) + " \u0633\u0627\u0639\u062a"
-            CHINESE -> "${seconds / 3600} \u5c0f\u65f6"
-            RUSSIAN -> "${seconds / 3600} \u0447"
-            else -> "${seconds / 3600}h"
+
+    /**
+     * A short age in the standing language: 5s, 3m, 2h, then
+     * whole days, so a three day old stamp never reads as
+     * 72h. A negative age is clock skew, not a duration, and
+     * reads as just now like any age under five seconds.
+     */
+    fun ago(seconds: Long): String = ago(seconds, language)
+
+    internal fun ago(seconds: Long, lang: String): String {
+        val standing = resolveLanguage(lang, null)
+        return when {
+            seconds < 5 -> translate("Just now", standing)
+            seconds < 60 -> when (standing) {
+                PERSIAN -> faNum(seconds.toString()) + " \u062b\u0627\u0646\u06cc\u0647"
+                CHINESE -> "$seconds \u79d2"
+                RUSSIAN -> "$seconds \u0441"
+                else -> "${seconds}s"
+            }
+            seconds < 3600 -> when (standing) {
+                PERSIAN -> faNum((seconds / 60).toString()) + " \u062f\u0642\u06cc\u0642\u0647"
+                CHINESE -> "${seconds / 60} \u5206\u949f"
+                RUSSIAN -> "${seconds / 60} \u043c\u0438\u043d"
+                else -> "${seconds / 60}m"
+            }
+            seconds < 86_400 -> when (standing) {
+                PERSIAN -> faNum((seconds / 3600).toString()) + " \u0633\u0627\u0639\u062a"
+                CHINESE -> "${seconds / 3600} \u5c0f\u65f6"
+                RUSSIAN -> "${seconds / 3600} \u0447"
+                else -> "${seconds / 3600}h"
+            }
+            else -> when (standing) {
+                PERSIAN -> faNum((seconds / 86_400).toString()) + " \u0631\u0648\u0632"
+                CHINESE -> "${seconds / 86_400} \u5929"
+                RUSSIAN -> "${seconds / 86_400} \u0434"
+                else -> "${seconds / 86_400}d"
+            }
         }
     }
 
@@ -244,14 +357,19 @@ object L10n {
      * table's keys, so a new string cannot ship translated
      * in one language and English in another.
      */
-    internal fun tableKeys(lang: String): Set<String> = when (lang) {
-        PERSIAN -> FA.keys
-        CHINESE -> ZH.keys
-        RUSSIAN -> RU.keys
-        else -> emptySet()
-    }
+    internal fun tableKeys(lang: String): Set<String> = table(lang).keys
 
-    internal fun translate(text: String, lang: String): String {
+    /** The fixed table itself, for the completeness test. */
+    internal fun table(lang: String): Map<String, String> =
+        when (resolveLanguage(lang, null)) {
+            PERSIAN -> FA
+            CHINESE -> ZH
+            RUSSIAN -> RU
+            else -> emptyMap()
+        }
+
+    internal fun translate(text: String, rawLang: String): String {
+        val lang = resolveLanguage(rawLang, null)
         if (lang == ENGLISH || text.isEmpty()) return text
         val table = when (lang) {
             PERSIAN -> FA
@@ -303,7 +421,7 @@ object L10n {
         currentVersion: String,
         lang: String,
     ): String =
-        translate("Pomp VPN $newVersion is on GitHub. ", lang) +
+        translate("WayOut $newVersion is on GitHub. ", lang) +
             translate("You have $currentVersion.", lang)
 
     // ---------------------------------------------------------- dynamic sentence patterns
@@ -316,6 +434,10 @@ object L10n {
             "خط‌های نامعتبر: ${m.groupValues[1]} و ${faNum(m.groupValues[2])} تای دیگر"
         },
         Regex("""Invalid lines: (.+)""") to { m -> "خط‌های نامعتبر: ${m.groupValues[1]}" },
+        Regex("""Warning lines: (.+) and (\d+) more""") to { m ->
+            "خط‌های دارای هشدار: ${m.groupValues[1]} و ${faNum(m.groupValues[2])} تای دیگر"
+        },
+        Regex("""Warning lines: (.+)""") to { m -> "خط‌های دارای هشدار: ${m.groupValues[1]}" },
         Regex("""\+(\d+) more""") to { m -> "+${faNum(m.groupValues[1])} مورد دیگر" },
         Regex("""1 valid entry""") to { "۱ مورد معتبر" },
         Regex("""(\d+) valid entries""") to { m -> "${faNum(m.groupValues[1])} مورد معتبر" },
@@ -323,16 +445,16 @@ object L10n {
         Regex("""(\d+) configs in list""") to { m -> "${faNum(m.groupValues[1])} کانفیگ در فهرست" },
         Regex("""(\d+) configs""") to { m -> "${faNum(m.groupValues[1])} کانفیگ" },
         Regex("""1 config""") to { "۱ کانفیگ" },
-        Regex("""Show more apps \((\d+) more\)""") to { m -> "نمایش برنامه‌های بیشتر (${m.groupValues[1]} تای دیگر)" },
-        Regex("""Show more countries \((\d+) more\)""") to { m -> "نمایش کشورهای بیشتر (${m.groupValues[1]} تای دیگر)" },
-        Regex("""Fraud score (\d+)""") to { m -> "امتیاز تقلب ${m.groupValues[1]}" },
-        Regex("""(\d+) flagged""") to { m -> "${m.groupValues[1]} مورد علامت خورده" },
+        Regex("""Show more apps \((\d+) more\)""") to { m -> "نمایش برنامه‌های بیشتر (${faNum(m.groupValues[1])} تای دیگر)" },
+        Regex("""Show more countries \((\d+) more\)""") to { m -> "نمایش کشورهای بیشتر (${faNum(m.groupValues[1])} تای دیگر)" },
+        Regex("""Fraud score (\d+)""") to { m -> "امتیاز تقلب ${faNum(m.groupValues[1])}" },
+        Regex("""(\d+) flagged""") to { m -> "${faNum(m.groupValues[1])} مورد علامت خورده" },
         Regex("""Port must be 1 to 65535, not (\d+) or (\d+)""") to { m ->
             "پورت باید بین 1 تا 65535 باشد، به‌جز ${m.groupValues[1]} و ${m.groupValues[2]}"
         },
         Regex("""Version (.+) is available""") to { m -> "نسخهٔ ${m.groupValues[1]} آمده است" },
         Regex("""You have (.+)\.""") to { m -> "نسخهٔ شما ${m.groupValues[1]} است." },
-        Regex("""Pomp VPN (.+) is on GitHub\. ?""") to { m -> "Pomp VPN ${m.groupValues[1]} روی GitHub منتشر شده است. " },
+        Regex("""WayOut (.+) is on GitHub\. ?""") to { m -> "WayOut ${m.groupValues[1]} روی GitHub منتشر شده است. " },
         Regex("""Bundled with the app, refreshes in background\. Saved source: (.+), latest release\.""") to { m ->
             "همراه برنامه است و در پس‌زمینه به‌روز می‌شود. منبع ذخیره‌شده: ${m.groupValues[1]}، آخرین نسخه."
         },
@@ -377,34 +499,34 @@ object L10n {
         // Engine narration and status lines with values inside.
         Regex("""Downloading routing data: (.+)""") to { m -> "در حال دانلود داده‌های مسیریابی: ${m.groupValues[1]}" },
         Regex("""Exit is in ([A-Z]{2}), not ([A-Z]{2})""") to { m ->
-            "خروجی در ${countryName(m.groupValues[1], m.groupValues[1])} است، نه ${countryName(m.groupValues[2], m.groupValues[2])}"
+            "خروجی در ${countryNameIn(m.groupValues[1], PERSIAN)} است، نه ${countryNameIn(m.groupValues[2], PERSIAN)}"
         },
         Regex("""Exit is in ([A-Z]{2}), not ([A-Z]{2}), checking next""") to { m ->
-            "خروجی در ${countryName(m.groupValues[1], m.groupValues[1])} است، نه ${countryName(m.groupValues[2], m.groupValues[2])}؛ بعدی بررسی می‌شود"
+            "خروجی در ${countryNameIn(m.groupValues[1], PERSIAN)} است، نه ${countryNameIn(m.groupValues[2], PERSIAN)}؛ بعدی بررسی می‌شود"
         },
         Regex("""Config named ([A-Z]{2}), exit is in ([A-Z]{2})""") to { m ->
-            "اسم کانفیگ ${countryName(m.groupValues[1], m.groupValues[1])} است، ولی خروجی در ${countryName(m.groupValues[2], m.groupValues[2])} است"
+            "اسم کانفیگ ${countryNameIn(m.groupValues[1], PERSIAN)} است، ولی خروجی در ${countryNameIn(m.groupValues[2], PERSIAN)} است"
         },
         // Subscription add/update results.
         Regex("""Already added: (.+) \((\d+) configs\)""") to { m ->
-            "«${m.groupValues[1]}» از قبل هست (${m.groupValues[2]} کانفیگ)"
+            "«${m.groupValues[1]}» از قبل هست (${faNum(m.groupValues[2])} کانفیگ)"
         },
         Regex("""Already added: (.+)""") to { m -> "«${m.groupValues[1]}» از قبل هست" },
         Regex("""Config added: (.+)""") to { m -> "کانفیگ اضافه شد: ${m.groupValues[1]}" },
-        Regex("""List added: (\d+) configs""") to { m -> "فهرست اضافه شد: ${m.groupValues[1]} کانفیگ" },
+        Regex("""List added: (\d+) configs""") to { m -> "فهرست اضافه شد: ${faNum(m.groupValues[1])} کانفیگ" },
         Regex("""Subscription added: (.+) \((\d+) configs\)""") to { m ->
-            "اشتراک «${m.groupValues[1]}» اضافه شد (${m.groupValues[2]} کانفیگ)"
+            "اشتراک «${m.groupValues[1]}» اضافه شد (${faNum(m.groupValues[2])} کانفیگ)"
         },
         Regex("""Subscription updated: (.+) \((\d+) configs\)""") to { m ->
-            "اشتراک «${m.groupValues[1]}» به‌روز شد (${m.groupValues[2]} کانفیگ)"
+            "اشتراک «${m.groupValues[1]}» به‌روز شد (${faNum(m.groupValues[2])} کانفیگ)"
         },
         Regex("""Update failed, cache kept: (.+) \((\d+) configs\)""") to { m ->
-            "اشتراک «${m.groupValues[1]}» به‌روز نشد، نسخه ذخیره‌شده ماند (${m.groupValues[2]} کانفیگ)"
+            "اشتراک «${m.groupValues[1]}» به‌روز نشد، نسخه ذخیره‌شده ماند (${faNum(m.groupValues[2])} کانفیگ)"
         },
         Regex("""Could not fetch subscription: (.+)""") to { m -> "اشتراک گرفته نشد: ${m.groupValues[1]}" },
         Regex("""One link failed: (.+)""") to { m -> "یک لینک نشد: ${m.groupValues[1]}" },
         Regex("""Only the first (\d+) links were added""") to { m ->
-            "فقط ${m.groupValues[1]} لینک اول اضافه شد"
+            "فقط ${faNum(m.groupValues[1])} لینک اول اضافه شد"
         },
     )
 
@@ -415,6 +537,10 @@ object L10n {
             "无效行：${m.groupValues[1]}，还有 ${m.groupValues[2]} 行"
         },
         Regex("""Invalid lines: (.+)""") to { m -> "无效行：${m.groupValues[1]}" },
+        Regex("""Warning lines: (.+) and (\d+) more""") to { m ->
+            "警告行：${m.groupValues[1]}，还有 ${m.groupValues[2]} 行"
+        },
+        Regex("""Warning lines: (.+)""") to { m -> "警告行：${m.groupValues[1]}" },
         Regex("""\+(\d+) more""") to { m -> "还有 ${m.groupValues[1]} 个" },
         Regex("""1 valid entry""") to { "1 条有效" },
         Regex("""(\d+) valid entries""") to { m -> "${m.groupValues[1]} 条有效" },
@@ -431,7 +557,7 @@ object L10n {
         },
         Regex("""Version (.+) is available""") to { m -> "${m.groupValues[1]} 版已发布" },
         Regex("""You have (.+)\.""") to { m -> "你当前是 ${m.groupValues[1]} 版。" },
-        Regex("""Pomp VPN (.+) is on GitHub\. ?""") to { m -> "Pomp VPN ${m.groupValues[1]} 已发布到 GitHub。" },
+        Regex("""WayOut (.+) is on GitHub\. ?""") to { m -> "WayOut ${m.groupValues[1]} 已发布到 GitHub。" },
         Regex("""Bundled with the app, refreshes in background\. Saved source: (.+), latest release\.""") to { m ->
             "随应用内置，后台刷新。已保存的来源：${m.groupValues[1]}，最新版本。"
         },
@@ -504,10 +630,22 @@ object L10n {
         },
     )
 
-    /** Russian count word: 1 конфиг, 3 конфига, 12 конфигов. */
-    private fun ruCount(n: Int, one: String, few: String, many: String): String {
-        val mod100 = n % 100
-        val mod10 = n % 10
+    /**
+     * Russian count word: 1 конфиг, 3 конфига, 12 конфигов.
+     * The count arrives as the digit string the pattern
+     * matched, which user data can make longer than an Int
+     * holds; parsing it whole crashed translation on a huge
+     * count. Plural agreement only ever reads the last two
+     * digits, so those are all that is parsed.
+     */
+    private fun ruCount(
+        digits: String,
+        one: String,
+        few: String,
+        many: String,
+    ): String {
+        val mod100 = digits.takeLast(2).toIntOrNull() ?: 0
+        val mod10 = digits.takeLast(1).toIntOrNull() ?: 0
         return when {
             mod100 in 11..14 -> many
             mod10 == 1 -> one
@@ -517,7 +655,7 @@ object L10n {
     }
 
     private fun ruConfigs(n: String): String =
-        "$n ${ruCount(n.toIntOrNull() ?: 0, "конфиг", "конфига", "конфигов")}"
+        "$n ${ruCount(n, "конфиг", "конфига", "конфигов")}"
 
     // Russian dynamic sentences, rebuilt in Russian word
     // order with real plural agreement on every count.
@@ -526,15 +664,21 @@ object L10n {
             "Неверные строки: ${m.groupValues[1]} и ещё ${m.groupValues[2]}"
         },
         Regex("""Invalid lines: (.+)""") to { m -> "Неверные строки: ${m.groupValues[1]}" },
+        Regex("""Warning lines: (.+) and (\d+) more""") to { m ->
+            "Строки с предупреждением: ${m.groupValues[1]} и ещё ${m.groupValues[2]}"
+        },
+        Regex("""Warning lines: (.+)""") to { m ->
+            "Строки с предупреждением: ${m.groupValues[1]}"
+        },
         Regex("""\+(\d+) more""") to { m -> "ещё ${m.groupValues[1]}" },
         Regex("""1 valid entry""") to { "1 верная запись" },
         Regex("""(\d+) valid entries""") to { m ->
             val n = m.groupValues[1]
-            "$n ${ruCount(n.toInt(), "верная запись", "верные записи", "верных записей")}"
+            "$n ${ruCount(n, "верная запись", "верные записи", "верных записей")}"
         },
         Regex("""(\d+) selected""") to { m ->
             val n = m.groupValues[1]
-            "Выбрано: $n ${ruCount(n.toInt(), "приложение", "приложения", "приложений")}"
+            "Выбрано: $n ${ruCount(n, "приложение", "приложения", "приложений")}"
         },
         Regex("""(\d+) configs in list""") to { m -> "В списке ${ruConfigs(m.groupValues[1])}" },
         Regex("""(\d+) configs""") to { m -> ruConfigs(m.groupValues[1]) },
@@ -544,14 +688,14 @@ object L10n {
         Regex("""Fraud score (\d+)""") to { m -> "Оценка мошенничества: ${m.groupValues[1]}" },
         Regex("""(\d+) flagged""") to { m ->
             val n = m.groupValues[1]
-            "$n ${ruCount(n.toInt(), "отметка", "отметки", "отметок")}"
+            "$n ${ruCount(n, "отметка", "отметки", "отметок")}"
         },
         Regex("""Port must be 1 to 65535, not (\d+) or (\d+)""") to { m ->
             "Порт должен быть от 1 до 65535, кроме ${m.groupValues[1]} и ${m.groupValues[2]}"
         },
         Regex("""Version (.+) is available""") to { m -> "Доступна версия ${m.groupValues[1]}" },
         Regex("""You have (.+)\.""") to { m -> "У вас ${m.groupValues[1]}." },
-        Regex("""Pomp VPN (.+) is on GitHub\. ?""") to { m -> "Pomp VPN ${m.groupValues[1]} уже на GitHub. " },
+        Regex("""WayOut (.+) is on GitHub\. ?""") to { m -> "WayOut ${m.groupValues[1]} уже на GitHub. " },
         Regex("""Bundled with the app, refreshes in background\. Saved source: (.+), latest release\.""") to { m ->
             "Встроено в приложение, обновляется в фоне. Сохранённый источник: ${m.groupValues[1]}, последний релиз."
         },
@@ -622,7 +766,7 @@ object L10n {
         Regex("""One link failed: (.+)""") to { m -> "Одна ссылка не сработала: ${m.groupValues[1]}" },
         Regex("""Only the first (\d+) links were added""") to { m ->
             val n = m.groupValues[1]
-            "Добавлены только первые $n ${ruCount(n.toInt(), "ссылка", "ссылки", "ссылок")}"
+            "Добавлены только первые $n ${ruCount(n, "ссылка", "ссылки", "ссылок")}"
         },
     )
 
@@ -675,14 +819,14 @@ object L10n {
         "Current exit" to "خروجی فعلی",
         "Close" to "بستن",
         "Close sheet" to "بستن منو",
-        "Clear" to "پاک کردن",
+        "Clear" to "پاک",
         "Add" to "افزودن",
         "Remove?" to "حذف شود؟",
         "Undo" to "برگردان",
         "Later" to "بعداً",
         "First connection" to "اتصال اول",
-        "The first tries can take longer. Pomp VPN tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to
-            "تلاش‌های اول ممکن است بیشتر طول بکشند. Pomp VPN همهٔ راه‌ها را امتحان می‌کند تا راه خروج را پیدا کند؛ بعد فهرست کانفیگ‌ها و قوانین مسیریابی را از داخل تونل دانلود می‌کند. یک یا دو تلاش اول کند یا ناموفق، طبیعی است.",
+        "The first tries can take longer. WayOut tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to
+            "تلاش‌های اول ممکن است بیشتر طول بکشند. WayOut همهٔ راه‌ها را امتحان می‌کند تا راه خروج را پیدا کند؛ بعد فهرست کانفیگ‌ها و قوانین مسیریابی را از داخل تونل دانلود می‌کند. یک یا دو تلاش اول کند یا ناموفق، طبیعی است.",
         "Got it" to "فهمیدم",
         "Please wait a few seconds" to "لطفاً چند ثانیه صبر کنید",
         "Announcement" to "اطلاعیه",
@@ -706,8 +850,8 @@ object L10n {
         ", expanded" to "، باز شده",
         ", collapsed" to "، بسته شده",
         "Disable battery optimization" to "بهینه‌سازی باتری را خاموش کنید",
-        "Android can pause Pomp VPN with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to
-            "اندروید می‌تواند وقتی صفحه خاموش است Pomp VPN را متوقف کند و پروکسی شبکهٔ محلی هم از کار می‌افتد. مصرف باتری را روی بدون محدودیت بگذارید.",
+        "Android can pause WayOut with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to
+            "اندروید می‌تواند وقتی صفحه خاموش است WayOut را متوقف کند و پروکسی شبکهٔ محلی هم از کار می‌افتد. مصرف باتری را روی بدون محدودیت بگذارید.",
         "Language" to "زبان",
         "Language of the app. Applies when you save." to "زبان برنامه. با ذخیره کردن اعمال می‌شود.",
         " theme" to "، حالت ظاهر",
@@ -805,13 +949,13 @@ object L10n {
         "VPN" to "VPN",
         "Proxy only" to "فقط پروکسی",
         "Kill switch" to "قطع‌کنندهٔ اضطراری",
-        "Blocks other apps' traffic while Pomp VPN searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to
-            "وقتی Pomp VPN در حال جستجوست یا وصل نشده، ترافیک بقیهٔ برنامه‌ها را نگه می‌دارد تا دوباره تلاش کنید یا قطع کنید. برنامه‌هایی که «پروکسی به تفکیک برنامه» بیرون می‌گذارد مستقیم می‌مانند. وقتی این روشن است، «شبکهٔ محلی مستقیم» خاموش می‌شود. ورود به صفحهٔ ورود شبکه هم بسته می‌شود. فقط در حالت VPN.",
+        "Blocks other apps' traffic while WayOut searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to
+            "وقتی WayOut در حال جستجوست یا وصل نشده، ترافیک بقیهٔ برنامه‌ها را نگه می‌دارد تا دوباره تلاش کنید یا قطع کنید. برنامه‌هایی که «پروکسی به تفکیک برنامه» بیرون می‌گذارد مستقیم می‌مانند. وقتی این روشن است، «شبکهٔ محلی مستقیم» خاموش می‌شود. ورود به صفحهٔ ورود شبکه هم بسته می‌شود. فقط در حالت VPN.",
         "Always-on VPN" to "VPN همیشه روشن",
-        "Android keeps Pomp VPN connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for Pomp VPN in Android VPN settings." to
-            "اندروید Pomp VPN را وصل نگه می‌دارد و بعد از راه‌اندازی دوباره هم وصلش می‌کند. در تنظیمات VPN اندروید، «VPN همیشه روشن» و «مسدود کردن اتصال‌ها بدون VPN» را برای Pomp VPN روشن کنید.",
-        "Android keeps Pomp VPN connected and will restart it. Turn off Always-on VPN for Pomp VPN in Android VPN settings to disconnect." to
-            "اندروید Pomp VPN را وصل نگه می‌دارد و دوباره وصلش می‌کند. برای قطع کردن، در تنظیمات VPN اندروید «VPN همیشه روشن» را برای Pomp VPN خاموش کنید.",
+        "Android keeps WayOut connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for WayOut in Android VPN settings." to
+            "اندروید WayOut را وصل نگه می‌دارد و بعد از راه‌اندازی دوباره هم وصلش می‌کند. در تنظیمات VPN اندروید، «VPN همیشه روشن» و «مسدود کردن اتصال‌ها بدون VPN» را برای WayOut روشن کنید.",
+        "Android keeps WayOut connected and will restart it. Turn off Always-on VPN for WayOut in Android VPN settings to disconnect." to
+            "اندروید WayOut را وصل نگه می‌دارد و دوباره وصلش می‌کند. برای قطع کردن، در تنظیمات VPN اندروید «VPN همیشه روشن» را برای WayOut خاموش کنید.",
         "VPN settings" to "تنظیمات VPN",
         "Traffic blocked" to "ترافیک نگه داشته شده",
         "Retry" to "تلاش دوباره",
@@ -833,8 +977,8 @@ object L10n {
         "Arctic blue" to "آبی قطبی",
         "Amber gold" to "طلایی کهربایی",
         "Local network proxy" to "پروکسی شبکهٔ محلی",
-        "Other devices on this network, or on your hotspot, can use Pomp VPN as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to
-            "دستگاه‌های دیگر این شبکه، یا آن‌هایی که به هات‌اسپات شما وصل‌اند، وقتی وصل هستید می‌توانند از Pomp VPN به‌عنوان پروکسی SOCKS استفاده کنند. برای QR دکمهٔ اشتراک‌گذاری بالای صفحه را بزنید. از اتصال بعدی اعمال می‌شود.",
+        "Other devices on this network, or on your hotspot, can use WayOut as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to
+            "دستگاه‌های دیگر این شبکه، یا آن‌هایی که به هات‌اسپات شما وصل‌اند، وقتی وصل هستید می‌توانند از WayOut به‌عنوان پروکسی SOCKS استفاده کنند. برای QR دکمهٔ اشتراک‌گذاری بالای صفحه را بزنید. از اتصال بعدی اعمال می‌شود.",
         "Share on local network" to "اشتراک‌گذاری در شبکهٔ محلی",
         "Require username and password" to "نام کاربری و رمز دلخواه",
         "Username" to "نام کاربری",
@@ -856,8 +1000,8 @@ object L10n {
         "One per line: an IP, a CIDR range, a domain or an SNI name. Prefixes:" to "هر خط یکی: IP، بازهٔ CIDR، دامنه یا نام SNI. پیشوندها:",
         "A pasted URL or host:port is read as its host, and *.example.com covers subdomains. For an international domain, use its punycode form (xn--...). Blank lines, # comments and duplicates are fine." to
             "اگر URL یا host:port بچسبانید، فقط هاستش خوانده می‌شود و *.example.com زیردامنه‌ها را هم می‌گیرد. برای دامنهٔ بین‌المللی، شکل punycode آن را بنویسید (xn--...). خط خالی، کامنت با # و تکراری‌ها اشکالی ندارند.",
-        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while Pomp VPN searches or has failed." to
-            "این‌ها مستقیم و بیرون از تونل می‌روند، حتی نشانی خصوصی یا رزروشده‌ای که خودتان اضافه کنید. از اتصال بعدی یا تعویض بعدی خروجی اعمال می‌شود. مهمان‌های شبکهٔ محلی هیچ‌وقت از این فهرست استفاده نمی‌کنند و برنامه‌هایی که «پروکسی به تفکیک برنامه» بیرون می‌گذارد از قبل مستقیم‌اند. وقتی Pomp VPN در حال جستجوست یا وصل نشده، قطع‌کنندهٔ اضطراری باز هم ترافیک را نگه می‌دارد.",
+        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while WayOut searches or has failed." to
+            "این‌ها مستقیم و بیرون از تونل می‌روند، حتی نشانی خصوصی یا رزروشده‌ای که خودتان اضافه کنید. از اتصال بعدی یا تعویض بعدی خروجی اعمال می‌شود. مهمان‌های شبکهٔ محلی هیچ‌وقت از این فهرست استفاده نمی‌کنند و برنامه‌هایی که «پروکسی به تفکیک برنامه» بیرون می‌گذارد از قبل مستقیم‌اند. وقتی WayOut در حال جستجوست یا وصل نشده، قطع‌کنندهٔ اضطراری باز هم ترافیک را نگه می‌دارد.",
         "No manual bypass entries" to "موردی برای دور زدن دستی نیست",
         "Fix the invalid manual bypass lines first." to "اول خط‌های نامعتبر دور زدن دستی را درست کنید.",
         "Your entries stay on this phone and are not written to the shared log." to
@@ -886,6 +1030,8 @@ object L10n {
         "Verisign" to "Verisign",
         "Dyn" to "Dyn",
         "FakeDNS on" to "FakeDNS روشن",
+        "Private DNS is set to a provider hostname. Set it to Automatic or turn it off, or pages may not load." to "Private DNS روی نام یک ارائه‌دهنده تنظیم شده است. آن را روی خودکار بگذارید یا خاموش کنید، وگرنه صفحه‌ها ممکن است باز نشوند.",
+        "Encrypted DNS attempts blocked this session" to "تلاش‌های DNS رمزگذاری‌شدهٔ مسدودشده در این اتصال",
         "FakeDNS off" to "FakeDNS خاموش",
         "Test DNS" to "آزمایش DNS",
         "Testing DNS..." to "در حال آزمایش DNS...",
@@ -900,7 +1046,7 @@ object L10n {
         "Location" to "موقعیت",
         "Open Developer options" to "باز کردن گزینه‌های توسعه‌دهنده",
         "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location while you are connected." to "VPN جایی را که اتصال شما از آن دیده می‌شود عوض می‌کند. جعل GPS هم می‌تواند وقتی وصل هستید موقعیت GPS گوشی را جابه‌جا کند.",
-        "While connected, Pomp VPN can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "وقتی وصل هستید، Pomp VPN می‌تواند موقعیت GPS را در کشور خروجی شما یا نقطه‌ای که خودتان انتخاب می‌کنید نشان دهد. فقط هنگام اتصال کار می‌کند: با قطع اتصال، موقعیت واقعی شما برمی‌گردد. Pomp VPN هیچ‌وقت موقعیت واقعی GPS شما را نمی‌خواند.",
+        "While connected, WayOut can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "وقتی وصل هستید، WayOut می‌تواند موقعیت GPS را در کشور خروجی شما یا نقطه‌ای که خودتان انتخاب می‌کنید نشان دهد. فقط هنگام اتصال کار می‌کند: با قطع اتصال، موقعیت واقعی شما برمی‌گردد. WayOut هیچ‌وقت موقعیت واقعی GPS شما را نمی‌خواند.",
         "GPS spoofing" to "جعل GPS",
         "Spoofed location" to "موقعیت جعلی",
         "Follow exit country" to "پیروی از کشور خروجی",
@@ -917,39 +1063,39 @@ object L10n {
         "Now: GPS spoofing is off." to "اکنون: جعل GPS خاموش است.",
         "Now: spoofing to your picked point." to "اکنون: موقعیت نقطهٔ انتخابی شما جعل می‌شود.",
         "Now: spoofing follows the exit country:" to "اکنون: جعل از کشور خروجی پیروی می‌کند:",
-        "Now: on, but Pomp VPN is not the mock location app. Pick Pomp VPN in Developer options." to "اکنون: روشن است، ولی Pomp VPN برنامهٔ موقعیت ساختگی نیست. در گزینه‌های توسعه‌دهنده Pomp VPN را انتخاب کنید.",
+        "Now: on, but WayOut is not the mock location app. Pick WayOut in Developer options." to "اکنون: روشن است، ولی WayOut برنامهٔ موقعیت ساختگی نیست. در گزینه‌های توسعه‌دهنده WayOut را انتخاب کنید.",
         "Now: on, waiting for a connection." to "اکنون: روشن است و منتظر اتصال است.",
         "Now: on, but the picked point is not valid." to "اکنون: روشن است، ولی نقطهٔ انتخابی معتبر نیست.",
         "Now: on, waiting for the exit country to be proven." to "اکنون: روشن است و منتظر اثبات کشور خروجی است.",
         "Now: on, but no point is known for the proven exit country." to "اکنون: روشن است، ولی برای کشور خروجی اثبات‌شده نقطه‌ای شناخته‌شده نیست.",
-        "Now: the mock location role was taken away. Pick Pomp VPN again in Developer options." to "اکنون: نقش موقعیت ساختگی گرفته شده است. در گزینه‌های توسعه‌دهنده دوباره Pomp VPN را انتخاب کنید.",
+        "Now: the mock location role was taken away. Pick WayOut again in Developer options." to "اکنون: نقش موقعیت ساختگی گرفته شده است. در گزینه‌های توسعه‌دهنده دوباره WayOut را انتخاب کنید.",
         "Now: GPS spoofing failed on this phone. Your real location stands." to "اکنون: جعل GPS روی این گوشی انجام نشد. موقعیت واقعی شما سر جایش است.",
         "Now: on, applying." to "اکنون: روشن است و در حال اعمال است.",
         "Unsaved change: the tick applies it at once while connected. Closing without saving keeps the state above." to "تغییر ذخیره‌نشده: تیک آن را هنگام اتصال همان لحظه اعمال می‌کند. بستن بدون ذخیره، وضعیت بالا را نگه می‌دارد.",
         "Setup" to "راه‌اندازی",
-        "Android needs Developer options on and Pomp VPN picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "اندروید به روشن بودن گزینه‌های توسعه‌دهنده و انتخاب Pomp VPN به‌عنوان برنامهٔ موقعیت ساختگی در همان‌جا نیاز دارد. در شیائومی: تنظیمات، تنظیمات بیشتر، گزینه‌های توسعه‌دهنده. انتخابگر ممکن است زیر «اشکال‌زدایی» یا نزدیک پایین صفحه، زیر «موقعیت» باشد.",
-        "Pomp VPN is the mock location app. Setup is done." to "Pomp VPN برنامهٔ موقعیت ساختگی است. راه‌اندازی تمام شد.",
-        "Developer options are on. Pick Pomp VPN as the mock location app." to "گزینه‌های توسعه‌دهنده روشن است. Pomp VPN را به‌عنوان برنامهٔ موقعیت ساختگی انتخاب کنید.",
+        "Android needs Developer options on and WayOut picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "اندروید به روشن بودن گزینه‌های توسعه‌دهنده و انتخاب WayOut به‌عنوان برنامهٔ موقعیت ساختگی در همان‌جا نیاز دارد. در شیائومی: تنظیمات، تنظیمات بیشتر، گزینه‌های توسعه‌دهنده. انتخابگر ممکن است زیر «اشکال‌زدایی» یا نزدیک پایین صفحه، زیر «موقعیت» باشد.",
+        "WayOut is the mock location app. Setup is done." to "WayOut برنامهٔ موقعیت ساختگی است. راه‌اندازی تمام شد.",
+        "Developer options are on. Pick WayOut as the mock location app." to "گزینه‌های توسعه‌دهنده روشن است. WayOut را به‌عنوان برنامهٔ موقعیت ساختگی انتخاب کنید.",
         "Developer options are off. Open About phone and tap Build number 7 times." to "گزینه‌های توسعه‌دهنده خاموش است. «دربارهٔ گوشی» را باز کنید و ۷ بار روی شمارهٔ ساخت بزنید.",
         "Open About phone" to "باز کردن دربارهٔ گوشی",
         "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. That cannot be bypassed. Wi-Fi and mobile scanning can still place this phone: turn scanning off in system Location settings for the closest match. Some apps cache the last position." to "محدودیت‌ها: هر موقعیت جعلی به‌عنوان ساختگی علامت می‌خورد و بعضی برنامه‌ها موقعیت ساختگی را قبول نمی‌کنند. این را نمی‌شود دور زد. اسکن Wi-Fi و شبکهٔ همراه هنوز می‌تواند جای گوشی را نشان دهد: برای نزدیک‌ترین نتیجه، اسکن را در تنظیمات موقعیت سیستم خاموش کنید. بعضی برنامه‌ها آخرین موقعیت را نگه می‌دارند.",
         "GPS spoofing saved, applies while connected" to "جعل GPS ذخیره شد و هنگام اتصال اعمال می‌شود",
         "GPS spoofing turned off, real location restored" to "جعل GPS خاموش شد و موقعیت واقعی برگشت",
-        "While connected, Pomp VPN can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "هنگام اتصال، Pomp VPN می‌تواند موقعیت GPS را در کشور خروجی شما نشان دهد. فقط هنگام اتصال کار می‌کند: با قطع اتصال، موقعیت واقعی شما برمی‌گردد. Pomp VPN هرگز موقعیت واقعی GPS شما را نمی‌خواند.",
+        "While connected, WayOut can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "هنگام اتصال، WayOut می‌تواند موقعیت GPS را در کشور خروجی شما نشان دهد. فقط هنگام اتصال کار می‌کند: با قطع اتصال، موقعیت واقعی شما برمی‌گردد. WayOut هرگز موقعیت واقعی GPS شما را نمی‌خواند.",
         "Now: location is off in system settings." to "اکنون: موقعیت در تنظیمات سیستم خاموش است.",
         "Now: GPS spoofing stands down in proxy or split tunneling mode." to "اکنون: جعل GPS در حالت پروکسی یا تونل‌بندی جداگانه کنار می‌ایستد.",
-        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping Pomp VPN can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "محدودیت‌ها: هر موقعیت جعلی به‌عنوان ساختگی علامت می‌خورد و بعضی برنامه‌ها موقعیت ساختگی را نمی‌پذیرند. اسکن Wi-Fi و شبکهٔ موبایل و موقعیت ترکیبی هنوز می‌توانند جای گوشی را نشان دهند. توقف اجباری Pomp VPN ممکن است موقعیت ساختگی را تا باز کردن بعدی نگه دارد؛ در وضعیت اضطراری، موقعیت را در تنظیمات سیستم خاموش کنید.",
+        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping WayOut can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "محدودیت‌ها: هر موقعیت جعلی به‌عنوان ساختگی علامت می‌خورد و بعضی برنامه‌ها موقعیت ساختگی را نمی‌پذیرند. اسکن Wi-Fi و شبکهٔ موبایل و موقعیت ترکیبی هنوز می‌توانند جای گوشی را نشان دهند. توقف اجباری WayOut ممکن است موقعیت ساختگی را تا باز کردن بعدی نگه دارد؛ در وضعیت اضطراری، موقعیت را در تنظیمات سیستم خاموش کنید.",
         "No connections match this filter" to "هیچ اتصالی با این فیلتر نمی‌خواند",
-        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs Pomp VPN picked as the mock location app in Developer options." to "VPN جایی را که اتصال شما از آن دیده می‌شود عوض می‌کند. جعل GPS هم می‌تواند وقتی وصل هستید موقعیت GPS گوشی را به کشور خروجی شما ببرد. اندروید نیاز دارد Pomp VPN در گزینه‌های توسعه‌دهنده به‌عنوان برنامهٔ موقعیت ساختگی انتخاب شود.",
+        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs WayOut picked as the mock location app in Developer options." to "VPN جایی را که اتصال شما از آن دیده می‌شود عوض می‌کند. جعل GPS هم می‌تواند وقتی وصل هستید موقعیت GPS گوشی را به کشور خروجی شما ببرد. اندروید نیاز دارد WayOut در گزینه‌های توسعه‌دهنده به‌عنوان برنامهٔ موقعیت ساختگی انتخاب شود.",
         "Open mock location app selection" to "باز کردن انتخاب برنامهٔ موقعیت ساختگی",
         "Developer options are not available on this phone." to
             "گزینه‌های توسعه‌دهنده روی این گوشی در دسترس نیست.",
         "Split tunneling" to "پروکسی به تفکیک برنامه",
         "Bypass mode" to "حالت دور زدن",
-        "Only selected apps use Pomp VPN. Others use your network directly." to
-            "فقط برنامه‌های انتخاب‌شده از Pomp VPN استفاده می‌کنند و بقیه مستقیم با شبکهٔ خودتان می‌روند.",
-        "Selected apps skip Pomp VPN and use your network directly." to
-            "برنامه‌های انتخاب‌شده از Pomp VPN رد نمی‌شوند و مستقیم با شبکهٔ خودتان می‌روند.",
+        "Only selected apps use WayOut. Others use your network directly." to
+            "فقط برنامه‌های انتخاب‌شده از WayOut استفاده می‌کنند و بقیه مستقیم با شبکهٔ خودتان می‌روند.",
+        "Selected apps skip WayOut and use your network directly." to
+            "برنامه‌های انتخاب‌شده از WayOut رد نمی‌شوند و مستقیم با شبکهٔ خودتان می‌روند.",
         "Apps" to "برنامه‌ها",
         "No apps selected" to "برنامه‌ای انتخاب نشده",
         "Search apps" to "جستجوی برنامه‌ها",
@@ -965,19 +1111,19 @@ object L10n {
             "تغییرات ذخیره‌نشده از بین می‌روند. برای ادامه دوباره «اشتراک‌گذاری گزارش» را بزنید.",
 
         // About and updates
-        "ABOUT POMP VPN" to "دربارهٔ Pomp VPN",
+        "ABOUT WAYOUT" to "دربارهٔ WayOut",
         "PROJECT AND UPDATES" to "پروژه و به‌روزرسانی‌ها",
         "PROVENANCE" to "منشأ و اصالت",
         "Upstream" to "پروژهٔ اصلی",
-        "WayOut, AGPL-3.0-only, source on GitHub" to "سورس اصلی WayOut · مجوز AGPL-3.0-only · کد در GitHub",
+        "WayOut, AGPL-3.0-only, source on GitHub" to "WayOut، مجوز AGPL-3.0-only، سورس در GitHub",
         "Signing identity" to "هویت امضا",
-        "Official WayOut signing key" to "کلید امضای پروژهٔ اصلی WayOut",
+        "Official WayOut signing key" to "کلید امضای رسمی WayOut",
         "Different signing identity" to "هویت امضای متفاوت",
         "Build" to "بیلد",
         "Flag artwork" to "طرح پرچم‌ها",
         "yammadev/flag-icons, MIT license" to "yammadev/flag-icons، مجوز MIT",
-        "Pomp VPN chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to
-            "Pomp VPN کانفیگ‌های شما را از ورودی Aether WARP MASQUE زنجیر می‌کند تا ترافیک از داخل تونل به کانفیگ خروجی برسد، نه از کنار آن. یک کشور انتخاب کنید، یا خروجی ذخیره‌شده، یا اشتراک خودتان؛ یا بگذارید حالت خودکار انتخاب کند. اولین کانفیگی که جواب بدهد و خروجی‌اش ثابت شود وصل می‌شود، خروجی‌های یدک آماده می‌مانند و اگر خروجی‌ای گیر کند، بدون قطع شدن تونل عوض می‌شود.",
+        "WayOut chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to
+            "WayOut کانفیگ‌های شما را از ورودی Aether WARP MASQUE زنجیر می‌کند تا ترافیک از داخل تونل به کانفیگ خروجی برسد، نه از کنار آن. یک کشور انتخاب کنید، یا خروجی ذخیره‌شده، یا اشتراک خودتان؛ یا بگذارید حالت خودکار انتخاب کند. اولین کانفیگی که جواب بدهد و خروجی‌اش ثابت شود وصل می‌شود، خروجی‌های یدک آماده می‌مانند و اگر خروجی‌ای گیر کند، بدون قطع شدن تونل عوض می‌شود.",
         "GitHub" to "GitHub",
         "Source code, issues and the project page" to "کد منبع، گزارش اشکال و صفحهٔ پروژه",
         "Releases" to "نسخه‌ها",
@@ -988,9 +1134,9 @@ object L10n {
         "Support Me" to "از من حمایت کنید",
         "Support" to "حمایت می‌کنم",
         "Not now" to "الان نه",
-        "Pomp VPN needs your support" to "Pomp VPN به همراهی شما نیاز دارد",
-        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to
-            "Pomp VPN به‌صورت مستقل توسط تیم POMP NET MOHAMMAD توسعه داده می‌شود. حمایت شما به نگهداری، افزودن قابلیت‌های تازه و بهترشدن تجربه کمک می‌کند.",
+        "WayOut needs your love" to "WayOut به محبت شما نیاز دارد",
+        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to
+            "WayOut رایگان و مستقل است و یک توسعه‌دهنده آن را می‌سازد. زنده نگه داشتنش وقت و تلاش زیادی می‌خواهد. اگر به کارتان آمده، لطفاً کمک مالی را در نظر بگیرید.",
         "Donation addresses are coming soon." to
             "نشانی‌های کمک مالی به‌زودی اینجا می‌آیند.",
         "Copy address" to "کپی نشانی",
@@ -1018,14 +1164,14 @@ object L10n {
         "Sharing is off.\n" to "اشتراک‌گذاری خاموش است.\n",
         "Turn on Share on local network in Settings, then reconnect." to
             "«اشتراک‌گذاری در شبکهٔ محلی» را در تنظیمات روشن کنید و دوباره وصل شوید.",
-        "Pomp VPN is not connected. Connect first, then scan." to
-            "Pomp VPN وصل نیست. اول وصل شوید، بعد اسکن کنید.",
-        "Pomp VPN is connecting. Wait for Connected, then scan." to
-            "Pomp VPN در حال وصل شدن است. صبر کنید تا وصل شود، بعد اسکن کنید.",
-        "Pomp VPN is connected." to "Pomp VPN وصل است.",
-        "Pomp VPN is not connected. Connect first." to
-            "Pomp VPN وصل نیست. اول وصل شوید.",
-        "Pomp VPN is connecting." to "Pomp VPN در حال وصل شدن است.",
+        "WayOut is not connected. Connect first, then scan." to
+            "WayOut وصل نیست. اول وصل شوید، بعد اسکن کنید.",
+        "WayOut is connecting. Wait for Connected, then scan." to
+            "WayOut در حال وصل شدن است. صبر کنید تا وصل شود، بعد اسکن کنید.",
+        "WayOut is connected." to "WayOut وصل است.",
+        "WayOut is not connected. Connect first." to
+            "WayOut وصل نیست. اول وصل شوید.",
+        "WayOut is connecting." to "WayOut در حال وصل شدن است.",
         "No local network found.\n" to "شبکهٔ محلی پیدا نشد.\n",
         "Join Wi-Fi or start your hotspot." to
             "به Wi-Fi وصل شوید یا هات‌اسپات را روشن کنید.",
@@ -1069,7 +1215,7 @@ object L10n {
         "■  Stop" to "■  توقف",
         "Exit Node" to "گره خروجی",
         "Route" to "مسیر",
-        "Chained via Aether" to "زنجیرشده از Aether",
+        "Chained via Aether" to "زنجیرشده از طریق Aether",
         "Test Server" to "سرور تست",
         "Delay" to "تأخیر",
         "Jitter" to "جیتر",
@@ -1115,6 +1261,11 @@ object L10n {
         "Residential" to "مسکونی",
         "Residential Proxy" to "پروکسی مسکونی",
         "Premium Residential IP" to "IP مسکونی ویژه",
+        "Anonymizing VPN" to "VPN ناشناس‌کننده",
+        "Tor Exit Node" to "گره خروجی Tor",
+        "Public Proxy" to "پروکسی عمومی",
+        "Web Proxy" to "پروکسی وب",
+        "Search Engine Robot" to "ربات موتور جستجو",
         "Hosting or proxy" to "هاستینگ یا پروکسی",
         "blacklist" to "لیست سیاه",
         "Blacklist flags" to "پرچم‌های لیست سیاه",
@@ -1306,13 +1457,13 @@ object L10n {
         "Current exit" to "当前出口",
         "Close" to "关闭",
         "Close sheet" to "关闭面板",
-        "Clear" to "清除",
+        "Clear" to "干净",
         "Add" to "添加",
         "Remove?" to "要移除吗？",
         "Undo" to "撤销",
         "Later" to "稍后",
         "First connection" to "首次连接",
-        "The first tries can take longer. Pomp VPN tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to "首次连接可能需要更长时间。Pomp VPN 会逐一尝试各种出路，找到可用出口后，再通过隧道下载配置列表和分流规则。前一两次尝试较慢或失败，都很正常。",
+        "The first tries can take longer. WayOut tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to "首次连接可能需要更长时间。WayOut 会逐一尝试各种出路，找到可用出口后，再通过隧道下载配置列表和分流规则。前一两次尝试较慢或失败，都很正常。",
         "Got it" to "知道了",
         "Please wait a few seconds" to "请稍等几秒",
         "Announcement" to "公告",
@@ -1332,7 +1483,7 @@ object L10n {
         ", expanded" to "，已展开",
         ", collapsed" to "，已收起",
         "Disable battery optimization" to "关闭电池优化",
-        "Android can pause Pomp VPN with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to "熄屏后，Android 可能会暂停 Pomp VPN，局域网代理也会随之中断。请将电池用量设为“不受限制”。",
+        "Android can pause WayOut with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to "熄屏后，Android 可能会暂停 WayOut，局域网代理也会随之中断。请将电池用量设为“不受限制”。",
         "Language" to "语言",
         "Language of the app. Applies when you save." to "应用语言。保存后生效。",
         " theme" to " 主题",
@@ -1418,10 +1569,10 @@ object L10n {
         "VPN" to "VPN",
         "Proxy only" to "仅代理",
         "Kill switch" to "防泄漏开关",
-        "Blocks other apps' traffic while Pomp VPN searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to "Pomp VPN 正在寻找出口或连接失败时，阻止其他应用联网，直到你重试或断开。分应用代理中被排除的应用仍可直连。开启此项时，局域网直连不生效。强制门户登录也会被阻止。仅适用于 VPN 模式。",
+        "Blocks other apps' traffic while WayOut searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to "WayOut 正在寻找出口或连接失败时，阻止其他应用联网，直到你重试或断开。分应用代理中被排除的应用仍可直连。开启此项时，局域网直连不生效。强制门户登录也会被阻止。仅适用于 VPN 模式。",
         "Always-on VPN" to "始终开启 VPN",
-        "Android keeps Pomp VPN connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for Pomp VPN in Android VPN settings." to "Android 会保持 Pomp VPN 连接，重启后也会自动恢复。请在 Android 的 VPN 设置中，为 Pomp VPN 开启“始终开启 VPN”和“无 VPN 时阻止连接”。",
-        "Android keeps Pomp VPN connected and will restart it. Turn off Always-on VPN for Pomp VPN in Android VPN settings to disconnect." to "Android 会保持 Pomp VPN 连接并自动重启它。如需断开，请在 Android 的 VPN 设置中关闭 Pomp VPN 的“始终开启 VPN”。",
+        "Android keeps WayOut connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for WayOut in Android VPN settings." to "Android 会保持 WayOut 连接，重启后也会自动恢复。请在 Android 的 VPN 设置中，为 WayOut 开启“始终开启 VPN”和“无 VPN 时阻止连接”。",
+        "Android keeps WayOut connected and will restart it. Turn off Always-on VPN for WayOut in Android VPN settings to disconnect." to "Android 会保持 WayOut 连接并自动重启它。如需断开，请在 Android 的 VPN 设置中关闭 WayOut 的“始终开启 VPN”。",
         "VPN settings" to "VPN 设置",
         "Traffic blocked" to "流量已被阻止",
         "Retry" to "重试",
@@ -1442,7 +1593,7 @@ object L10n {
         "Arctic blue" to "北极蓝",
         "Amber gold" to "琥珀金",
         "Local network proxy" to "局域网代理",
-        "Other devices on this network, or on your hotspot, can use Pomp VPN as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to "连接后，同一网络或你的热点下的其他设备，可将 Pomp VPN 用作 SOCKS 代理。点按顶部的分享按钮查看 QR 码。下次连接时生效。",
+        "Other devices on this network, or on your hotspot, can use WayOut as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to "连接后，同一网络或你的热点下的其他设备，可将 WayOut 用作 SOCKS 代理。点按顶部的分享按钮查看 QR 码。下次连接时生效。",
         "Share on local network" to "在局域网中分享",
         "Require username and password" to "需要用户名和密码",
         "Username" to "用户名",
@@ -1462,7 +1613,7 @@ object L10n {
         "One per line: an IP, a CIDR range, a domain or an SNI name. Prefixes:" to "每行一条：IP、CIDR 网段、域名或 SNI 名称。可用前缀：",
         "A pasted URL or host:port is read as its host, and *.example.com covers subdomains. For an international domain, use its punycode form (xn--...). Blank lines, # comments and duplicates are fine." to
             "粘贴 URL 或 host:port 时只读取主机部分，*.example.com 覆盖子域名。国际域名请写 punycode 形式（xn--...）。空行、# 注释和重复项都没有问题。",
-        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while Pomp VPN searches or has failed." to "这些流量直接连接，不走隧道，包括你添加的私有或保留地址。下次连接或切换出口时生效。局域网访客永远不会使用这份列表，分应用代理中被排除的应用本来就直连。Pomp VPN 正在寻找出口或连接失败时，防泄漏开关仍会阻止流量。",
+        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while WayOut searches or has failed." to "这些流量直接连接，不走隧道，包括你添加的私有或保留地址。下次连接或切换出口时生效。局域网访客永远不会使用这份列表，分应用代理中被排除的应用本来就直连。WayOut 正在寻找出口或连接失败时，防泄漏开关仍会阻止流量。",
         "No manual bypass entries" to "没有手动直连条目",
         "Fix the invalid manual bypass lines first." to "请先修正手动直连中的无效行。",
         "Your entries stay on this phone and are not written to the shared log." to "你填写的条目只留在这部手机上，不会写入分享的日志。",
@@ -1489,6 +1640,8 @@ object L10n {
         "Verisign" to "Verisign",
         "Dyn" to "Dyn",
         "FakeDNS on" to "FakeDNS 开启",
+        "Private DNS is set to a provider hostname. Set it to Automatic or turn it off, or pages may not load." to "Private DNS 已设置为某个服务商的主机名。请将其设为自动或关闭，否则页面可能无法加载。",
+        "Encrypted DNS attempts blocked this session" to "本次连接已拦截的加密 DNS 尝试",
         "FakeDNS off" to "FakeDNS 关闭",
         "Test DNS" to "测试 DNS",
         "Testing DNS..." to "正在测试 DNS...",
@@ -1503,7 +1656,7 @@ object L10n {
         "Location" to "位置",
         "Open Developer options" to "打开开发者选项",
         "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location while you are connected." to "VPN 改变的是你的连接看起来来自哪里。连接时，GPS 伪造还可以移动这部手机的 GPS 位置。",
-        "While connected, Pomp VPN can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "连接时，Pomp VPN 可以把 GPS 位置显示在你的出口国家，或你选定的地点。它只在连接时工作：断开后恢复真实位置。Pomp VPN 从不读取你的真实 GPS 位置。",
+        "While connected, WayOut can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "连接时，WayOut 可以把 GPS 位置显示在你的出口国家，或你选定的地点。它只在连接时工作：断开后恢复真实位置。WayOut 从不读取你的真实 GPS 位置。",
         "GPS spoofing" to "GPS 伪造",
         "Spoofed location" to "伪造位置",
         "Follow exit country" to "跟随出口国家",
@@ -1520,36 +1673,36 @@ object L10n {
         "Now: GPS spoofing is off." to "当前：GPS 伪造已关闭。",
         "Now: spoofing to your picked point." to "当前：正在伪造到你选定的地点。",
         "Now: spoofing follows the exit country:" to "当前：伪造跟随出口国家：",
-        "Now: on, but Pomp VPN is not the mock location app. Pick Pomp VPN in Developer options." to "当前：已开启，但 Pomp VPN 不是模拟位置应用。请在开发者选项中选择 Pomp VPN。",
+        "Now: on, but WayOut is not the mock location app. Pick WayOut in Developer options." to "当前：已开启，但 WayOut 不是模拟位置应用。请在开发者选项中选择 WayOut。",
         "Now: on, waiting for a connection." to "当前：已开启，等待连接。",
         "Now: on, but the picked point is not valid." to "当前：已开启，但选定地点无效。",
         "Now: on, waiting for the exit country to be proven." to "当前：已开启，等待确认出口国家。",
         "Now: on, but no point is known for the proven exit country." to "当前：已开启，但已确认的出口国家没有已知坐标。",
-        "Now: the mock location role was taken away. Pick Pomp VPN again in Developer options." to "当前：模拟位置角色已被取消。请在开发者选项中重新选择 Pomp VPN。",
+        "Now: the mock location role was taken away. Pick WayOut again in Developer options." to "当前：模拟位置角色已被取消。请在开发者选项中重新选择 WayOut。",
         "Now: GPS spoofing failed on this phone. Your real location stands." to "当前：这部手机上 GPS 伪造失败。真实位置保持不变。",
         "Now: on, applying." to "当前：已开启，正在应用。",
         "Unsaved change: the tick applies it at once while connected. Closing without saving keeps the state above." to "未保存的更改：点对勾会在连接时立即应用。不保存直接关闭会保留上面的状态。",
         "Setup" to "设置",
-        "Android needs Developer options on and Pomp VPN picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "Android 需要开启开发者选项，并在那里把 Pomp VPN 选为模拟位置应用。小米手机：设置、更多设置、开发者选项。选择器可能在“调试”下面，或在页面底部附近的“位置”下面。",
-        "Pomp VPN is the mock location app. Setup is done." to "Pomp VPN 已是模拟位置应用。设置完成。",
-        "Developer options are on. Pick Pomp VPN as the mock location app." to "开发者选项已开启。把 Pomp VPN 选为模拟位置应用。",
+        "Android needs Developer options on and WayOut picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "Android 需要开启开发者选项，并在那里把 WayOut 选为模拟位置应用。小米手机：设置、更多设置、开发者选项。选择器可能在“调试”下面，或在页面底部附近的“位置”下面。",
+        "WayOut is the mock location app. Setup is done." to "WayOut 已是模拟位置应用。设置完成。",
+        "Developer options are on. Pick WayOut as the mock location app." to "开发者选项已开启。把 WayOut 选为模拟位置应用。",
         "Developer options are off. Open About phone and tap Build number 7 times." to "开发者选项未开启。打开“关于手机”，点按版本号 7 次。",
         "Open About phone" to "打开关于手机",
         "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. That cannot be bypassed. Wi-Fi and mobile scanning can still place this phone: turn scanning off in system Location settings for the closest match. Some apps cache the last position." to "限制：每个伪造位置都会被标记为模拟位置，有些应用会拒绝它，这无法绕过。Wi-Fi 和移动网络扫描仍可能定位这部手机：在系统位置设置中关闭扫描，结果最接近。有些应用会缓存上次位置。",
         "GPS spoofing saved, applies while connected" to "GPS 伪造已保存，连接时应用",
         "GPS spoofing turned off, real location restored" to "GPS 伪造已关闭，真实位置已恢复",
-        "While connected, Pomp VPN can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "连接时，Pomp VPN 可以把 GPS 位置显示在你的出口国家。只在连接时有效：断开后恢复真实位置。Pomp VPN 从不读取你的真实 GPS 位置。",
+        "While connected, WayOut can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "连接时，WayOut 可以把 GPS 位置显示在你的出口国家。只在连接时有效：断开后恢复真实位置。WayOut 从不读取你的真实 GPS 位置。",
         "Now: location is off in system settings." to "当前：系统设置中的位置已关闭。",
         "Now: GPS spoofing stands down in proxy or split tunneling mode." to "当前：代理或分流模式下 GPS 伪造暂停。",
-        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping Pomp VPN can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "限制：每个伪造位置都标为模拟位置，有些应用会拒绝。Wi-Fi 和移动网络扫描以及融合定位仍可能定位这部手机。强制停止 Pomp VPN 可能让模拟位置保留到下次打开恢复为止；紧急时请在系统设置中关闭位置。",
+        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping WayOut can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "限制：每个伪造位置都标为模拟位置，有些应用会拒绝。Wi-Fi 和移动网络扫描以及融合定位仍可能定位这部手机。强制停止 WayOut 可能让模拟位置保留到下次打开恢复为止；紧急时请在系统设置中关闭位置。",
         "No connections match this filter" to "没有符合此筛选的连接",
-        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs Pomp VPN picked as the mock location app in Developer options." to "VPN 改变的是你的连接看起来来自哪里。连接时，GPS 伪造还可以把这部手机的 GPS 位置移到你的出口国家。Android 需要在开发者选项中把 Pomp VPN 选为模拟位置应用。",
+        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs WayOut picked as the mock location app in Developer options." to "VPN 改变的是你的连接看起来来自哪里。连接时，GPS 伪造还可以把这部手机的 GPS 位置移到你的出口国家。Android 需要在开发者选项中把 WayOut 选为模拟位置应用。",
         "Open mock location app selection" to "打开模拟位置应用选择",
         "Developer options are not available on this phone." to "这部手机上没有可用的开发者选项。",
         "Split tunneling" to "分应用代理",
         "Bypass mode" to "绕过模式",
-        "Only selected apps use Pomp VPN. Others use your network directly." to "只有选中的应用使用 Pomp VPN，其他应用直接使用你的网络。",
-        "Selected apps skip Pomp VPN and use your network directly." to "选中的应用绕过 Pomp VPN，直接使用你的网络。",
+        "Only selected apps use WayOut. Others use your network directly." to "只有选中的应用使用 WayOut，其他应用直接使用你的网络。",
+        "Selected apps skip WayOut and use your network directly." to "选中的应用绕过 WayOut，直接使用你的网络。",
         "Apps" to "应用",
         "No apps selected" to "未选择应用",
         "Search apps" to "搜索应用",
@@ -1560,7 +1713,7 @@ object L10n {
         "Share log. Addresses and destinations redacted." to "分享日志。地址和目标已脱敏。",
         "IPs, destinations and network name are redacted. It still holds config names, countries, timing and error text." to "IP、目标地址和网络名称已脱敏。日志仍包含配置名称、国家、时间和错误信息。",
         "Unsaved settings will be discarded. Tap Share log again to continue." to "未保存的设置将被放弃。再次点按“分享日志”继续。",
-        "ABOUT POMP VPN" to "关于 POMP VPN",
+        "ABOUT WAYOUT" to "关于 WAYOUT",
         "PROJECT AND UPDATES" to "项目与更新",
         "PROVENANCE" to "来源",
         "Upstream" to "上游项目",
@@ -1571,7 +1724,7 @@ object L10n {
         "Build" to "构建版本",
         "Flag artwork" to "旗帜图案",
         "yammadev/flag-icons, MIT license" to "yammadev/flag-icons，MIT 许可证",
-        "Pomp VPN chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to "Pomp VPN 将你的配置经 Aether WARP MASQUE 入口串联起来，流量只能通过隧道到达出口配置，绝不绕开隧道。你可以选择国家、已保存出口或自己的订阅，也可以交给“自动”。第一个有响应并验证出口无误的配置即投入使用，备用出口随时待命；出口卡住时会自动切换，隧道不会中断。",
+        "WayOut chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to "WayOut 将你的配置经 Aether WARP MASQUE 入口串联起来，流量只能通过隧道到达出口配置，绝不绕开隧道。你可以选择国家、已保存出口或自己的订阅，也可以交给“自动”。第一个有响应并验证出口无误的配置即投入使用，备用出口随时待命；出口卡住时会自动切换，隧道不会中断。",
         "GitHub" to "GitHub",
         "Source code, issues and the project page" to "源代码、问题反馈和项目主页",
         "Releases" to "版本发布",
@@ -1581,8 +1734,8 @@ object L10n {
         "Support Me" to "支持我",
         "Support" to "支持",
         "Not now" to "暂不",
-        "Pomp VPN needs your support" to "Pomp VPN 需要你的爱",
-        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN 由 POMP NET MOHAMMAD 团队独立开发。您的支持将用于持续维护、开发新功能并改善使用体验。",
+        "WayOut needs your love" to "WayOut 需要你的爱",
+        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to "WayOut 免费且独立，由一位开发者制作。维护它需要很多时间和精力。如果它帮到了你，请考虑捐赠支持。",
         "Donation addresses are coming soon." to "捐赠地址即将公布。",
         "Copy address" to "复制地址",
         "Address copied" to "地址已复制",
@@ -1604,11 +1757,11 @@ object L10n {
         "Tunnel not ready, try again in a moment" to "隧道尚未就绪，请稍后再试",
         "Sharing is off.\n" to "分享未开启。\n",
         "Turn on Share on local network in Settings, then reconnect." to "请在“设置”中开启“在局域网中分享”，然后重新连接。",
-        "Pomp VPN is not connected. Connect first, then scan." to "Pomp VPN 未连接。请先连接，再扫描。",
-        "Pomp VPN is connecting. Wait for Connected, then scan." to "Pomp VPN 正在连接。请等到显示“已连接”后再扫描。",
-        "Pomp VPN is connected." to "Pomp VPN 已连接。",
-        "Pomp VPN is not connected. Connect first." to "Pomp VPN 未连接。请先连接。",
-        "Pomp VPN is connecting." to "Pomp VPN 正在连接。",
+        "WayOut is not connected. Connect first, then scan." to "WayOut 未连接。请先连接，再扫描。",
+        "WayOut is connecting. Wait for Connected, then scan." to "WayOut 正在连接。请等到显示“已连接”后再扫描。",
+        "WayOut is connected." to "WayOut 已连接。",
+        "WayOut is not connected. Connect first." to "WayOut 未连接。请先连接。",
+        "WayOut is connecting." to "WayOut 正在连接。",
         "No local network found.\n" to "未找到局域网。\n",
         "Join Wi-Fi or start your hotspot." to "请连接 Wi-Fi 或开启热点。",
         "1. Join the same Wi-Fi as this phone.\n" to "1. 连接到与本机相同的 Wi-Fi。\n",
@@ -1685,6 +1838,11 @@ object L10n {
         "Residential" to "住宅",
         "Residential Proxy" to "住宅代理",
         "Premium Residential IP" to "优质住宅 IP",
+        "Anonymizing VPN" to "匿名 VPN",
+        "Tor Exit Node" to "Tor 出口节点",
+        "Public Proxy" to "公共代理",
+        "Web Proxy" to "Web 代理",
+        "Search Engine Robot" to "搜索引擎机器人",
         "Hosting or proxy" to "托管或代理",
         "blacklist" to "黑名单",
         "Blacklist flags" to "黑名单标记",
@@ -1864,13 +2022,13 @@ object L10n {
         "Current exit" to "Текущий выход",
         "Close" to "Закрыть",
         "Close sheet" to "Закрыть панель",
-        "Clear" to "Очистить",
+        "Clear" to "Чисто",
         "Add" to "Добавить",
         "Remove?" to "Удалить?",
         "Undo" to "Отменить",
         "Later" to "Позже",
         "First connection" to "Первое подключение",
-        "The first tries can take longer. Pomp VPN tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to "Первые попытки могут занять больше времени. Pomp VPN проверяет все пути наружу, затем скачивает через туннель список конфигураций и правила маршрутизации. Одна-две медленные или неудачные первые попытки в начале, это нормально.",
+        "The first tries can take longer. WayOut tests every way to find a way out, then downloads the config list and routing rules through the tunnel. One or two slow or failed first tries are normal." to "Первые попытки могут занять больше времени. WayOut проверяет все пути наружу, затем скачивает через туннель список конфигураций и правила маршрутизации. Одна-две медленные или неудачные первые попытки в начале, это нормально.",
         "Got it" to "Понятно",
         "Please wait a few seconds" to "Подождите несколько секунд",
         "Announcement" to "Объявление",
@@ -1890,7 +2048,7 @@ object L10n {
         ", expanded" to ", развёрнуто",
         ", collapsed" to ", свёрнуто",
         "Disable battery optimization" to "Отключить оптимизацию батареи",
-        "Android can pause Pomp VPN with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to "Android может приостанавливать Pomp VPN при выключенном экране, и прокси в локальной сети перестанет работать. Установите для батареи режим «Без ограничений».",
+        "Android can pause WayOut with the screen off, and the local network proxy stops. Set battery use to unrestricted (no restrictions)." to "Android может приостанавливать WayOut при выключенном экране, и прокси в локальной сети перестанет работать. Установите для батареи режим «Без ограничений».",
         "Language" to "Язык",
         "Language of the app. Applies when you save." to "Язык приложения. Применяется после сохранения.",
         " theme" to " тема",
@@ -1976,10 +2134,10 @@ object L10n {
         "VPN" to "VPN",
         "Proxy only" to "Только прокси",
         "Kill switch" to "Kill Switch (блокировка трафика)",
-        "Blocks other apps' traffic while Pomp VPN searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to "Блокирует трафик других приложений, пока Pomp VPN ищет выход или после ошибки, до повторной попытки или отключения. Приложения, исключённые раздельным туннелированием, остаются напрямую. Пока это включено, локальная сеть напрямую недоступна. Вход в captive portal тоже блокируется. Только режим VPN.",
+        "Blocks other apps' traffic while WayOut searches or has failed, until you retry or disconnect. Apps split tunneling leaves out stay direct. Bypass LAN is off while this is on. Captive portal sign-in is blocked too. VPN mode only." to "Блокирует трафик других приложений, пока WayOut ищет выход или после ошибки, до повторной попытки или отключения. Приложения, исключённые раздельным туннелированием, остаются напрямую. Пока это включено, локальная сеть напрямую недоступна. Вход в captive portal тоже блокируется. Только режим VPN.",
         "Always-on VPN" to "Постоянный VPN",
-        "Android keeps Pomp VPN connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for Pomp VPN in Android VPN settings." to "Android удерживает Pomp VPN подключённым и перезапускает его после перезагрузки. Включите для Pomp VPN «Постоянный VPN» и «Блокировать подключения без VPN» в настройках VPN Android.",
-        "Android keeps Pomp VPN connected and will restart it. Turn off Always-on VPN for Pomp VPN in Android VPN settings to disconnect." to "Android удерживает Pomp VPN подключённым и будет перезапускать его. Чтобы отключиться, выключите «Постоянный VPN» для Pomp VPN в настройках VPN Android.",
+        "Android keeps WayOut connected and restarts it after reboot. Turn on Always-on VPN and Block connections without VPN for WayOut in Android VPN settings." to "Android удерживает WayOut подключённым и перезапускает его после перезагрузки. Включите для WayOut «Постоянный VPN» и «Блокировать подключения без VPN» в настройках VPN Android.",
+        "Android keeps WayOut connected and will restart it. Turn off Always-on VPN for WayOut in Android VPN settings to disconnect." to "Android удерживает WayOut подключённым и будет перезапускать его. Чтобы отключиться, выключите «Постоянный VPN» для WayOut в настройках VPN Android.",
         "VPN settings" to "Настройки VPN",
         "Traffic blocked" to "Трафик заблокирован",
         "Retry" to "Повторить",
@@ -2000,7 +2158,7 @@ object L10n {
         "Arctic blue" to "Арктический синий",
         "Amber gold" to "Янтарное золото",
         "Local network proxy" to "Прокси в локальной сети",
-        "Other devices on this network, or on your hotspot, can use Pomp VPN as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to "Другие устройства в этой сети или на вашей точке доступа смогут использовать Pomp VPN как SOCKS-прокси, пока вы подключены. Нажмите кнопку общего доступа сверху, чтобы показать QR-код. Применяется при следующем подключении.",
+        "Other devices on this network, or on your hotspot, can use WayOut as their SOCKS proxy while connected. Tap the share button at the top for the QR. Applies on the next connection." to "Другие устройства в этой сети или на вашей точке доступа смогут использовать WayOut как SOCKS-прокси, пока вы подключены. Нажмите кнопку общего доступа сверху, чтобы показать QR-код. Применяется при следующем подключении.",
         "Share on local network" to "Доступ по локальной сети",
         "Require username and password" to "Требовать имя пользователя и пароль",
         "Username" to "Имя пользователя",
@@ -2020,7 +2178,7 @@ object L10n {
         "One per line: an IP, a CIDR range, a domain or an SNI name. Prefixes:" to "По одному в строке: IP, диапазон CIDR, домен или имя SNI. Префиксы:",
         "A pasted URL or host:port is read as its host, and *.example.com covers subdomains. For an international domain, use its punycode form (xn--...). Blank lines, # comments and duplicates are fine." to
             "Вставленный URL или host:port читается только как хост, а *.example.com охватывает поддомены. Для международного домена пишите его punycode-форму (xn--...). Пустые строки, комментарии с # и дубли допустимы.",
-        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while Pomp VPN searches or has failed." to "Это идёт напрямую, вне туннеля, включая частные и зарезервированные адреса, которые вы добавите. Применяется при следующем подключении или смене выхода. Гости вашей локальной сети никогда не используют этот список, а приложения, исключённые раздельным туннелированием, и так идут напрямую. Kill Switch по-прежнему блокирует трафик, пока Pomp VPN ищет выход или после ошибки.",
+        "These go direct, outside the tunnel, including any private or reserved address you add. Applies on the next connection or exit switch. Guests on your local network never use this list, and apps split tunneling leaves out already go direct. The kill switch still blocks traffic while WayOut searches or has failed." to "Это идёт напрямую, вне туннеля, включая частные и зарезервированные адреса, которые вы добавите. Применяется при следующем подключении или смене выхода. Гости вашей локальной сети никогда не используют этот список, а приложения, исключённые раздельным туннелированием, и так идут напрямую. Kill Switch по-прежнему блокирует трафик, пока WayOut ищет выход или после ошибки.",
         "No manual bypass entries" to "Ручных исключений нет",
         "Fix the invalid manual bypass lines first." to "Сначала исправьте неверные строки ручного обхода.",
         "Your entries stay on this phone and are not written to the shared log." to "Ваши записи остаются на этом телефоне и не попадают в общий журнал.",
@@ -2047,6 +2205,8 @@ object L10n {
         "Verisign" to "Verisign",
         "Dyn" to "Dyn",
         "FakeDNS on" to "FakeDNS включён",
+        "Private DNS is set to a provider hostname. Set it to Automatic or turn it off, or pages may not load." to "Private DNS настроен на имя хоста провайдера. Поставьте «Автоматически» или выключите его, иначе страницы могут не загружаться.",
+        "Encrypted DNS attempts blocked this session" to "Заблокировано попыток шифрованного DNS за это подключение",
         "FakeDNS off" to "FakeDNS выключен",
         "Test DNS" to "Проверить DNS",
         "Testing DNS..." to "Проверка DNS...",
@@ -2061,7 +2221,7 @@ object L10n {
         "Location" to "Местоположение",
         "Open Developer options" to "Открыть параметры разработчика",
         "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location while you are connected." to "VPN меняет то, откуда видно ваше подключение. Подмена GPS может также переместить GPS-местоположение телефона, пока вы подключены.",
-        "While connected, Pomp VPN can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "При подключении Pomp VPN может показывать GPS-местоположение в стране выхода или в выбранной вами точке. Работает только при подключении: при отключении возвращается настоящее местоположение. Pomp VPN никогда не читает ваше настоящее GPS-местоположение.",
+        "While connected, WayOut can report a GPS location in your exit country, or a point you pick. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "При подключении WayOut может показывать GPS-местоположение в стране выхода или в выбранной вами точке. Работает только при подключении: при отключении возвращается настоящее местоположение. WayOut никогда не читает ваше настоящее GPS-местоположение.",
         "GPS spoofing" to "Подмена GPS",
         "Spoofed location" to "Подменённое местоположение",
         "Follow exit country" to "Следовать за страной выхода",
@@ -2078,36 +2238,36 @@ object L10n {
         "Now: GPS spoofing is off." to "Сейчас: подмена GPS выключена.",
         "Now: spoofing to your picked point." to "Сейчас: подмена на выбранную точку.",
         "Now: spoofing follows the exit country:" to "Сейчас: подмена следует за страной выхода:",
-        "Now: on, but Pomp VPN is not the mock location app. Pick Pomp VPN in Developer options." to "Сейчас: включено, но Pomp VPN не выбран приложением фиктивного местоположения. Выберите Pomp VPN в параметрах разработчика.",
+        "Now: on, but WayOut is not the mock location app. Pick WayOut in Developer options." to "Сейчас: включено, но WayOut не выбран приложением фиктивного местоположения. Выберите WayOut в параметрах разработчика.",
         "Now: on, waiting for a connection." to "Сейчас: включено, ожидание подключения.",
         "Now: on, but the picked point is not valid." to "Сейчас: включено, но выбранная точка недействительна.",
         "Now: on, waiting for the exit country to be proven." to "Сейчас: включено, ожидание подтверждения страны выхода.",
         "Now: on, but no point is known for the proven exit country." to "Сейчас: включено, но для подтверждённой страны выхода нет известной точки.",
-        "Now: the mock location role was taken away. Pick Pomp VPN again in Developer options." to "Сейчас: роль фиктивного местоположения отозвана. Выберите Pomp VPN снова в параметрах разработчика.",
+        "Now: the mock location role was taken away. Pick WayOut again in Developer options." to "Сейчас: роль фиктивного местоположения отозвана. Выберите WayOut снова в параметрах разработчика.",
         "Now: GPS spoofing failed on this phone. Your real location stands." to "Сейчас: подмена GPS на этом телефоне не удалась. Настоящее местоположение на месте.",
         "Now: on, applying." to "Сейчас: включено, применяется.",
         "Unsaved change: the tick applies it at once while connected. Closing without saving keeps the state above." to "Несохранённое изменение: галочка применяет его сразу при подключении. Закрытие без сохранения оставит состояние выше.",
         "Setup" to "Настройка",
-        "Android needs Developer options on and Pomp VPN picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "Android требует включённых параметров разработчика и выбора Pomp VPN там как приложения фиктивного местоположения. На Xiaomi: Настройки, Расширенные настройки, Для разработчиков. Выбор может быть в разделе «Отладка» или внизу, в разделе «Местоположение».",
-        "Pomp VPN is the mock location app. Setup is done." to "Pomp VPN выбран приложением фиктивного местоположения. Настройка завершена.",
-        "Developer options are on. Pick Pomp VPN as the mock location app." to "Параметры разработчика включены. Выберите Pomp VPN приложением фиктивного местоположения.",
+        "Android needs Developer options on and WayOut picked as the mock location app there. On Xiaomi: Settings, Additional settings, Developer options. The picker can sit under Debugging or near the bottom, under Location." to "Android требует включённых параметров разработчика и выбора WayOut там как приложения фиктивного местоположения. На Xiaomi: Настройки, Расширенные настройки, Для разработчиков. Выбор может быть в разделе «Отладка» или внизу, в разделе «Местоположение».",
+        "WayOut is the mock location app. Setup is done." to "WayOut выбран приложением фиктивного местоположения. Настройка завершена.",
+        "Developer options are on. Pick WayOut as the mock location app." to "Параметры разработчика включены. Выберите WayOut приложением фиктивного местоположения.",
         "Developer options are off. Open About phone and tap Build number 7 times." to "Параметры разработчика выключены. Откройте «О телефоне» и нажмите номер сборки 7 раз.",
         "Open About phone" to "Открыть «О телефоне»",
         "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. That cannot be bypassed. Wi-Fi and mobile scanning can still place this phone: turn scanning off in system Location settings for the closest match. Some apps cache the last position." to "Ограничения: каждая подменённая точка помечена как фиктивная, и некоторые приложения отказываются от таких местоположений. Обойти это нельзя. Сканирование Wi-Fi и мобильной сети всё ещё может определить телефон: отключите сканирование в системных настройках местоположения для ближайшего результата. Некоторые приложения кэшируют последнюю позицию.",
         "GPS spoofing saved, applies while connected" to "Подмена GPS сохранена, применяется при подключении",
         "GPS spoofing turned off, real location restored" to "Подмена GPS выключена, настоящее местоположение возвращено",
-        "While connected, Pomp VPN can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. Pomp VPN never reads your real GPS position." to "При подключении Pomp VPN может показывать GPS-местоположение в стране выхода. Работает только при подключении: при отключении настоящее местоположение возвращается. Pomp VPN никогда не читает ваше настоящее GPS-местоположение.",
+        "While connected, WayOut can report a GPS location in your exit country. It works only while connected: disconnecting restores your real location. WayOut never reads your real GPS position." to "При подключении WayOut может показывать GPS-местоположение в стране выхода. Работает только при подключении: при отключении настоящее местоположение возвращается. WayOut никогда не читает ваше настоящее GPS-местоположение.",
         "Now: location is off in system settings." to "Сейчас: местоположение выключено в системных настройках.",
         "Now: GPS spoofing stands down in proxy or split tunneling mode." to "Сейчас: подмена GPS приостановлена в режиме прокси или раздельного туннелирования.",
-        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping Pomp VPN can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "Ограничения: каждая подменённая точка помечена как фиктивная, и некоторые приложения отказываются от таких местоположений. Сканирование Wi-Fi и мобильной сети и объединённое местоположение всё ещё могут определить телефон. Принудительная остановка Pomp VPN может оставить фиктивное местоположение до следующего открытия; в экстренном случае выключите местоположение в системных настройках.",
+        "Limits: every spoofed fix is marked as mock, and some apps refuse mock locations. Wi-Fi and mobile scanning and fused location can still place this phone. Force-stopping WayOut can leave the mock standing until the next open restores it; in an emergency, turn location off in system settings." to "Ограничения: каждая подменённая точка помечена как фиктивная, и некоторые приложения отказываются от таких местоположений. Сканирование Wi-Fi и мобильной сети и объединённое местоположение всё ещё могут определить телефон. Принудительная остановка WayOut может оставить фиктивное местоположение до следующего открытия; в экстренном случае выключите местоположение в системных настройках.",
         "No connections match this filter" to "Нет подключений по этому фильтру",
-        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs Pomp VPN picked as the mock location app in Developer options." to "VPN меняет то, откуда видно ваше подключение. Подмена GPS может также переместить GPS-местоположение телефона в страну выхода, пока вы подключены. Android требует выбрать Pomp VPN приложением фиктивного местоположения в параметрах разработчика.",
+        "A VPN changes where your connection appears to come from. GPS spoofing can also move this phone's GPS location to your exit country while you are connected. Android needs WayOut picked as the mock location app in Developer options." to "VPN меняет то, откуда видно ваше подключение. Подмена GPS может также переместить GPS-местоположение телефона в страну выхода, пока вы подключены. Android требует выбрать WayOut приложением фиктивного местоположения в параметрах разработчика.",
         "Open mock location app selection" to "Открыть выбор приложения фиктивного местоположения",
         "Developer options are not available on this phone." to "Параметры разработчика недоступны на этом телефоне.",
         "Split tunneling" to "Раздельное туннелирование",
         "Bypass mode" to "Режим обхода",
-        "Only selected apps use Pomp VPN. Others use your network directly." to "Pomp VPN используют только выбранные приложения. Остальные идут напрямую через вашу сеть.",
-        "Selected apps skip Pomp VPN and use your network directly." to "Выбранные приложения пропускают Pomp VPN и идут напрямую через вашу сеть.",
+        "Only selected apps use WayOut. Others use your network directly." to "WayOut используют только выбранные приложения. Остальные идут напрямую через вашу сеть.",
+        "Selected apps skip WayOut and use your network directly." to "Выбранные приложения пропускают WayOut и идут напрямую через вашу сеть.",
         "Apps" to "Приложения",
         "No apps selected" to "Приложения не выбраны",
         "Search apps" to "Поиск приложений",
@@ -2118,7 +2278,7 @@ object L10n {
         "Share log. Addresses and destinations redacted." to "Поделиться журналом. Адреса и назначения скрыты.",
         "IPs, destinations and network name are redacted. It still holds config names, countries, timing and error text." to "IP-адреса, назначения и имя сети скрыты. Остаются имена конфигов, страны, время и текст ошибок.",
         "Unsaved settings will be discarded. Tap Share log again to continue." to "Несохранённые настройки будут отброшены. Нажмите «Поделиться журналом» ещё раз, чтобы продолжить.",
-        "ABOUT POMP VPN" to "О POMP VPN",
+        "ABOUT WAYOUT" to "О WAYOUT",
         "PROJECT AND UPDATES" to "ПРОЕКТ И ОБНОВЛЕНИЯ",
         "PROVENANCE" to "ПРОИСХОЖДЕНИЕ",
         "Upstream" to "Исходный проект",
@@ -2129,7 +2289,7 @@ object L10n {
         "Build" to "Сборка",
         "Flag artwork" to "Флаги",
         "yammadev/flag-icons, MIT license" to "yammadev/flag-icons, лицензия MIT",
-        "Pomp VPN chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to "Pomp VPN пропускает ваши конфиги цепочкой через вход Aether WARP MASQUE, поэтому трафик идёт к выходному конфигу через туннель и никогда мимо него. Выберите страну, сохранённый выход, свою подписку или доверьтесь автоматическому выбору. Первый конфиг, который ответит и подтвердит свой выход, начинает работать, запасные остаются наготове, а зависший выход переключается без разрыва туннеля.",
+        "WayOut chains your configs through an Aether WARP MASQUE entry, so traffic reaches the exit config through the tunnel and never beside it. Pick a country, a saved exit, your own subscription, or let Automatic choose. The first config that answers and proves its exit serves, spares stay ready, and a stalled exit is switched without dropping the tunnel." to "WayOut пропускает ваши конфиги цепочкой через вход Aether WARP MASQUE, поэтому трафик идёт к выходному конфигу через туннель и никогда мимо него. Выберите страну, сохранённый выход, свою подписку или доверьтесь автоматическому выбору. Первый конфиг, который ответит и подтвердит свой выход, начинает работать, запасные остаются наготове, а зависший выход переключается без разрыва туннеля.",
         "GitHub" to "GitHub",
         "Source code, issues and the project page" to "Исходный код, вопросы и страница проекта",
         "Releases" to "Релизы",
@@ -2139,8 +2299,8 @@ object L10n {
         "Support Me" to "Поддержите меня",
         "Support" to "Поддержать",
         "Not now" to "Не сейчас",
-        "Pomp VPN needs your support" to "Pomp VPN нужна ваша любовь",
-        "POMP NET MOHAMMAD is independently developed. Your support helps fund ongoing maintenance, new features and a better experience." to "Pomp VPN независимо развивается командой POMP NET MOHAMMAD. Ваша поддержка помогает обеспечивать обслуживание, новые функции и улучшение приложения.",
+        "WayOut needs your love" to "WayOut нужна ваша любовь",
+        "WayOut is free and independent, made by one developer. Keeping it alive takes a lot of time and effort. If it helped you, please consider a donation." to "WayOut бесплатный и независимый, его делает один разработчик. Поддерживать проект требует много времени и сил. Если он вам помог, пожалуйста, подумайте о пожертвовании.",
         "Donation addresses are coming soon." to "Адреса для пожертвований скоро появятся здесь.",
         "Copy address" to "Скопировать адрес",
         "Address copied" to "Адрес скопирован",
@@ -2162,11 +2322,11 @@ object L10n {
         "Tunnel not ready, try again in a moment" to "Туннель ещё не готов, попробуйте через минуту",
         "Sharing is off.\n" to "Общий доступ выключен.\n",
         "Turn on Share on local network in Settings, then reconnect." to "Включите «Доступ по локальной сети» в настройках и переподключитесь.",
-        "Pomp VPN is not connected. Connect first, then scan." to "Pomp VPN не подключён. Сначала подключитесь, затем сканируйте.",
-        "Pomp VPN is connecting. Wait for Connected, then scan." to "Pomp VPN подключается. Дождитесь подключения, затем сканируйте.",
-        "Pomp VPN is connected." to "Pomp VPN подключён.",
-        "Pomp VPN is not connected. Connect first." to "Pomp VPN не подключён. Сначала подключитесь.",
-        "Pomp VPN is connecting." to "Pomp VPN подключается.",
+        "WayOut is not connected. Connect first, then scan." to "WayOut не подключён. Сначала подключитесь, затем сканируйте.",
+        "WayOut is connecting. Wait for Connected, then scan." to "WayOut подключается. Дождитесь подключения, затем сканируйте.",
+        "WayOut is connected." to "WayOut подключён.",
+        "WayOut is not connected. Connect first." to "WayOut не подключён. Сначала подключитесь.",
+        "WayOut is connecting." to "WayOut подключается.",
         "No local network found.\n" to "Локальная сеть не найдена.\n",
         "Join Wi-Fi or start your hotspot." to "Подключитесь к Wi-Fi или включите точку доступа.",
         "1. Join the same Wi-Fi as this phone.\n" to "1. Подключитесь к той же сети Wi-Fi, что и этот телефон.\n",
@@ -2243,6 +2403,11 @@ object L10n {
         "Residential" to "Домашний",
         "Residential Proxy" to "Домашний прокси",
         "Premium Residential IP" to "Премиальный домашний IP",
+        "Anonymizing VPN" to "Анонимизирующий VPN",
+        "Tor Exit Node" to "Выходной узел Tor",
+        "Public Proxy" to "Публичный прокси",
+        "Web Proxy" to "Веб-прокси",
+        "Search Engine Robot" to "Поисковый робот",
         "Hosting or proxy" to "Хостинг или прокси",
         "blacklist" to "чёрный список",
         "Blacklist flags" to "Метки чёрного списка",
@@ -2382,57 +2547,54 @@ object L10n {
         "Fresh list unavailable, using built-in list" to "Свежий список недоступен, беру встроенный",
         "List fetch failed, retrying" to "Не удалось получить список, пробую ещё раз",
     )
-    // Long explanations with interpolated ports, matched by shape.
+    // Long explanations with interpolated ports, matched
+    // whole and exact, ports captured. The old prefix shape
+    // matched any text starting with these sentences, then
+    // silently dropped whatever followed and printed blank
+    // ports when the port sentence was absent. Anchored
+    // whole, a wording change, an added sentence or a
+    // missing port makes the pattern not match at all, and
+    // the English source stands complete instead of a stale
+    // translation with pieces missing.
+    // Persian long explanations, exact shape above.
     private val LONG_PATTERNS: List<Pair<Regex, (MatchResult) -> String>> = listOf(
-        Regex("""Iranian and local sites and addresses open directly.*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "سایت‌ها و نشانی‌های ایرانی و محلی مستقیم باز می‌شوند و ترافیک BitTorrent هم همین‌طور. تبلیغات بسته‌اند و UDP روی پورت 443 هم بسته است. اسم سایت‌های مستقیم را DNS خود گوشی مستقیم حل می‌کند و اسم‌های دیگر از داخل اتصال حل می‌شوند. بقیه از اتصال شما می‌رود. تغییرات از اتصال بعدی یا تعویض خروجی بعدی اعمال می‌شوند. محدودیت: Pomp VPN روی این گوشی دو پورت SOCKS محلی دارد، $full برای اتصال کامل و $entry فقط برای ورودی، هر دو بدون رمز. برنامهٔ دیگری که پورت را بداند می‌تواند مستقیم به آن وصل شود و از مسیریابی رد شود؛ پورت ورودی از کانفیگ خروجی شما هم رد می‌شود."
+        Regex(
+            """Iranian and local sites and addresses open directly, and so does BitTorrent traffic\. Ads are blocked, and UDP to port 443 is blocked\. Names for the direct sites are resolved by this phone's own DNS, directly; other names are resolved through your connection\. The rest goes through your connection\. Changes apply on the next connection or exit switch\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can dial it directly and skip routing, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "سایت‌ها و نشانی‌های ایرانی و محلی مستقیم باز می‌شوند و ترافیک BitTorrent هم همین‌طور. تبلیغات بسته‌اند و UDP روی پورت 443 هم بسته است. اسم سایت‌های مستقیم را DNS خود گوشی مستقیم حل می‌کند و اسم‌های دیگر از داخل اتصال حل می‌شوند. بقیه از اتصال شما می‌رود. تغییرات از اتصال بعدی یا تعویض خروجی بعدی اعمال می‌شوند. محدودیت: WayOut روی این گوشی دو پورت SOCKS محلی دارد، ${m.groupValues[1]} برای اتصال کامل و ${m.groupValues[2]} فقط برای ورودی، هر دو بدون رمز. برنامهٔ دیگری که پورت را بداند می‌تواند مستقیم به آن وصل شود و از مسیریابی رد شود؛ پورت ورودی از کانفیگ خروجی شما هم رد می‌شود."
         },
-        Regex("""Choose which apps use Pomp VPN\..*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "انتخاب کنید کدام برنامه‌ها از Pomp VPN استفاده کنند. تغییرات از اتصال بعدی اعمال می‌شوند. محدودیت: Pomp VPN روی این گوشی دو پورت SOCKS محلی دارد، $full برای اتصال کامل و $entry فقط برای ورودی، هر دو بدون رمز. برنامهٔ دیگری که پورت را بداند می‌تواند مستقیم از آن استفاده کند و از این انتخاب‌ها رد شود؛ پورت ورودی از کانفیگ خروجی شما هم رد می‌شود."
+        Regex(
+            """Choose which apps use WayOut\. Changes apply on the next connection\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can use it directly and skip these choices, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "انتخاب کنید کدام برنامه‌ها از WayOut استفاده کنند. تغییرات از اتصال بعدی اعمال می‌شوند. محدودیت: WayOut روی این گوشی دو پورت SOCKS محلی دارد، ${m.groupValues[1]} برای اتصال کامل و ${m.groupValues[2]} فقط برای ورودی، هر دو بدون رمز. برنامهٔ دیگری که پورت را بداند می‌تواند مستقیم از آن استفاده کند و از این انتخاب‌ها رد شود؛ پورت ورودی از کانفیگ خروجی شما هم رد می‌شود."
         },
     )
 
-    // Long explanations in Chinese, same two shapes.
+    // Chinese long explanations, same exact shapes.
     private val LONG_PATTERNS_ZH: List<Pair<Regex, (MatchResult) -> String>> = listOf(
-        Regex("""Iranian and local sites and addresses open directly.*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "伊朗和本地的网站与地址会直连，BitTorrent 流量也是。广告会被拦下，443 端口的 UDP 也会被拦。直连网站的域名由手机自己的 DNS 直接解析，其他域名在连接内解析。其余流量走你的连接。改动会在下次连接或下次切换出口时生效。限制：Pomp VPN 在这台手机上开了两个本地 SOCKS 端口，$full 是完整连接，$entry 只有入口，两个都没有密码。知道端口的其他应用可以直接连上，绕过分流规则；入口端口还会跳过你的出口配置。"
+        Regex(
+            """Iranian and local sites and addresses open directly, and so does BitTorrent traffic\. Ads are blocked, and UDP to port 443 is blocked\. Names for the direct sites are resolved by this phone's own DNS, directly; other names are resolved through your connection\. The rest goes through your connection\. Changes apply on the next connection or exit switch\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can dial it directly and skip routing, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "伊朗和本地的网站与地址会直连，BitTorrent 流量也是。广告会被拦下，443 端口的 UDP 也会被拦。直连网站的域名由手机自己的 DNS 直接解析，其他域名在连接内解析。其余流量走你的连接。改动会在下次连接或下次切换出口时生效。限制：WayOut 在这台手机上开了两个本地 SOCKS 端口，${m.groupValues[1]} 是完整连接，${m.groupValues[2]} 只有入口，两个都没有密码。知道端口的其他应用可以直接连上，绕过分流规则；入口端口还会跳过你的出口配置。"
         },
-        Regex("""Choose which apps use Pomp VPN\..*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "选择哪些应用走 Pomp VPN。改动会在下次连接时生效。限制：Pomp VPN 在这台手机上开了两个本地 SOCKS 端口，$full 是完整连接，$entry 只有入口，两个都没有密码。知道端口的其他应用可以直接用它，绕过这里的选择；入口端口还会跳过你的出口配置。"
+        Regex(
+            """Choose which apps use WayOut\. Changes apply on the next connection\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can use it directly and skip these choices, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "选择哪些应用走 WayOut。改动会在下次连接时生效。限制：WayOut 在这台手机上开了两个本地 SOCKS 端口，${m.groupValues[1]} 是完整连接，${m.groupValues[2]} 只有入口，两个都没有密码。知道端口的其他应用可以直接用它，绕过这里的选择；入口端口还会跳过你的出口配置。"
         },
     )
 
-    // Long explanations in Russian, same two shapes.
+    // Russian long explanations, same exact shapes.
     private val LONG_PATTERNS_RU: List<Pair<Regex, (MatchResult) -> String>> = listOf(
-        Regex("""Iranian and local sites and addresses open directly.*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "Иранские и локальные сайты и адреса открываются напрямую, трафик BitTorrent тоже. Реклама блокируется, UDP на порту 443 тоже. Имена прямых сайтов разрешает DNS самого телефона напрямую, остальные разрешаются внутри соединения. Всё прочее идёт через ваше соединение. Изменения применятся при следующем подключении или следующей смене выхода. Ограничение: у Pomp VPN на этом телефоне два локальных SOCKS-порта, $full для полного соединения и $entry только для входа, оба без пароля. Другое приложение, зная порт, может подключиться напрямую и обойти маршрутизацию; входной порт обходит ещё и ваш выходной конфиг."
+        Regex(
+            """Iranian and local sites and addresses open directly, and so does BitTorrent traffic\. Ads are blocked, and UDP to port 443 is blocked\. Names for the direct sites are resolved by this phone's own DNS, directly; other names are resolved through your connection\. The rest goes through your connection\. Changes apply on the next connection or exit switch\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can dial it directly and skip routing, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "Иранские и локальные сайты и адреса открываются напрямую, трафик BitTorrent тоже. Реклама блокируется, UDP на порту 443 тоже. Имена прямых сайтов разрешает DNS самого телефона напрямую, остальные разрешаются внутри соединения. Всё прочее идёт через ваше соединение. Изменения применятся при следующем подключении или следующей смене выхода. Ограничение: у WayOut на этом телефоне два локальных SOCKS-порта, ${m.groupValues[1]} для полного соединения и ${m.groupValues[2]} только для входа, оба без пароля. Другое приложение, зная порт, может подключиться напрямую и обойти маршрутизацию; входной порт обходит ещё и ваш выходной конфиг."
         },
-        Regex("""Choose which apps use Pomp VPN\..*""", RegexOption.DOT_MATCHES_ALL) to { m ->
-            val ports = Regex("""ports on this phone, (\d+) for the full connection and (\d+)""")
-                .find(m.value)
-            val full = ports?.groupValues?.get(1) ?: ""
-            val entry = ports?.groupValues?.get(2) ?: ""
-            "Выберите, какие приложения используют Pomp VPN. Изменения применятся при следующем подключении. Ограничение: у Pomp VPN на этом телефоне два локальных SOCKS-порта, $full для полного соединения и $entry только для входа, оба без пароля. Другое приложение, зная порт, может пользоваться им напрямую и обойти этот выбор; входной порт обходит ещё и ваш выходной конфиг."
+        Regex(
+            """Choose which apps use WayOut\. Changes apply on the next connection\. Limit: WayOut listens on two local SOCKS ports on this phone, (\d+) for the full connection and (\d+) for the entry alone, both with no password\. Another app that knows a port can use it directly and skip these choices, and the entry port also skips your exit config\.""",
+        ) to { m ->
+            "Выберите, какие приложения используют WayOut. Изменения применятся при следующем подключении. Ограничение: у WayOut на этом телефоне два локальных SOCKS-порта, ${m.groupValues[1]} для полного соединения и ${m.groupValues[2]} только для входа, оба без пароля. Другое приложение, зная порт, может пользоваться им напрямую и обойти этот выбор; входной порт обходит ещё и ваш выходной конфиг."
         },
     )
 
