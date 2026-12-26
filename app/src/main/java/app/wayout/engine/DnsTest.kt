@@ -104,11 +104,23 @@ object DnsTest {
     fun remoteTestSocksPort(server: String): Int =
         CoreManager.DNS_TEST_PORT
 
+    /**
+     * Port 53 is the serving network's intercepted DNS road,
+     * not proof that a custom remote resolver was reached.
+     * Refuse that shape instead of reporting a false success.
+     */
+    fun remoteRoadIsHijacked(server: String): Boolean {
+        val destination = ManualRouting.dnsDestination(server) ?: return true
+        return destination.shape != "quic" && destination.port == 53
+    }
+
     /** Remote leg through the DNS test inbound. Caller gates on connected. */
     fun testRemote(server: String): Result = runCatching {
         val start = System.nanoTime()
         val lower = server.lowercase()
-        if (ManualRouting.isNonPublicDnsServer(server)) {
+        if (remoteRoadIsHijacked(server) ||
+            ManualRouting.isNonPublicDnsServer(server)
+        ) {
             return Result(false, 0, 0, unsupported = true)
         }
         val socksPort = remoteTestSocksPort(server)
