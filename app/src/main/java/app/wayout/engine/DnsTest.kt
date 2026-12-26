@@ -20,27 +20,37 @@ import javax.net.ssl.SSLSocketFactory
  * One-shot DNS road test behind the Routing test button.
  *
  * Roads, and why each is leak-safe:
- * - Remote servers are reached only through the serving
- *   core's loopback SOCKS inbound, the same road remote
- *   resolution rides in the serving config. The caller
- *   refuses while not connected, so a remote test can never
- *   dial a resolver direct beside a dead tunnel. Plain and
- *   tcp:// servers on port 53 would meet the core's port-53
- *   hijack there and be answered by the serving config's
- *   resolver, not the named server, so that leg reports
- *   unsupported instead of a false success for a dead or
- *   merely staged server; DoH and non-53 tcp:// legs chain
- *   to the named endpoint itself.
+ * - Every remote leg rides the dedicated DNS test inbound
+ *   (CoreManager DNS_TEST_PORT, DnsConfig test rules),
+ *   mirroring the serving shape: plain shapes to Aether,
+ *   encrypted shapes to the exit, exact preset and
+ *   serving destinations first and a narrow standard-port
+ *   fallback for a staged custom server. The main inbound
+ *   is never the test road: a DoH preset there meets the
+ *   encrypted-DNS block and false-fails, a plain leg
+ *   there meets the port-53 hijack and proves the serving
+ *   resolver, and any leg there can fall into a manual or
+ *   preset direct rule and prove a local road instead of
+ *   the named server. The caller refuses while not
+ *   connected, so a remote test can never dial a resolver
+ *   direct beside a dead tunnel, and a non-public remote
+ *   literal is refused unsupported here as at parse time.
+ *   A bare plain server is tried over SOCKS UDP only, the
+ *   road its serving shape rides: a TCP fallback would
+ *   prove a road the serving config does not use.
  * - Domestic servers are dialed direct from this app's own
  *   process, which Android keeps outside its own VPN, the
  *   same direct road the domestic-dns rule gives the core.
- *   System localhost resolves through the phone resolver.
+ *   A domestic hostname with no pinned address reports
+ *   unsupported instead of asking the phone resolver for
+ *   the resolver and proving that road. System localhost
+ *   resolves through the phone resolver, SystemDnsTest.
  *
  * Nothing here logs: the queried name is a fixed public
- * name, results carry only ok, latency and answer count,
- * and server addresses never leave the caller's UI.
- * quic:// has no test transport here and reports
- * unsupported instead of pretending.
+ * name, results carry only ok, latency and a clamped
+ * answer count, and server addresses never leave the
+ * caller's UI. quic:// has no test transport here and
+ * reports unsupported instead of pretending.
  */
 object DnsTest {
 
@@ -48,6 +58,17 @@ object DnsTest {
 
     private const val TEST_NAME = "example.com"
     private const val TIMEOUT_MS = 5_000
+
+    /** Answer counts clamp here: a count is a shape, not a census. */
+    internal const val MAX_ANSWERS = 32
+
+    internal fun clampedResult(
+        ok: Boolean, latencyMs: Long, answers: Int,
+        unsupported: Boolean = false,
+    ): Result = Result(
+        ok && answers > 0, latencyMs,
+        answers.coerceIn(0, MAX_ANSWERS), unsupported,
+    )
 
     /**
      * One deadline for the whole test, every leg: connect,
@@ -57,8 +78,8 @@ object DnsTest {
      * one byte at a time; every read re-arms from the
      * remaining budget instead.
      */
-    private class Deadline {
-        private val endNanos = System.nanoTime() + TIMEOUT_MS * 1_000_000L
+    private class Deadline(timeoutMs: Long = TIMEOUT_MS.toLong()) {
+        private val endNanos = System.nanoTime() + timeoutMs * 1_000_000L
 
         fun remainingMs(): Int {
             val left = (endNanos - System.nanoTime()) / 1_000_000L
@@ -76,48 +97,31 @@ object DnsTest {
     }
 
     /**
-     * Whether a remote test of [server] would be answered by
-     * the serving core's port-53 hijack (DnsConfig) instead
-     * of the named server: a plain server, whose road here is
-     * UDP port 53, and any tcp:// or https:// authority on
-     * port 53. Pure, unit tested. Such a test cannot prove
-     * the named server, staged or applied, so [testRemote]
-     * reports it unsupported, the result shape the UI already
-     * words as cannot-test.
+     * The loopback SOCKS port a remote test rides: the
+     * dedicated test inbound for every shape, plain and
+     * encrypted alike (class doc). Pure, unit tested.
      */
-    fun remoteRoadIsHijacked(server: String): Boolean {
-        val lower = server.lowercase()
-        return runCatching {
-            when {
-                lower.startsWith("tcp://") ->
-                    splitAuthority(server.substring(6).substringBefore('/'), 53)
-                        .second == 53
-                lower.startsWith("https://") ->
-                    splitAuthority(
-                        server.substring(8).substringBefore('/'), 443,
-                    ).second == 53
-                lower.startsWith("quic://") -> false
-                else -> true
-            }
-        }.getOrDefault(false)
-    }
+    fun remoteTestSocksPort(server: String): Int =
+        CoreManager.DNS_TEST_PORT
 
-    /** Remote leg through the serving SOCKS inbound. Caller gates on connected. */
+    /** Remote leg through the DNS test inbound. Caller gates on connected. */
     fun testRemote(server: String): Result = runCatching {
-        if (remoteRoadIsHijacked(server)) {
+        val start = System.nanoTime()
+        val lower = server.lowercase()
+        if (ManualRouting.isNonPublicDnsServer(server)) {
             return Result(false, 0, 0, unsupported = true)
         }
-        val start = System.nanoTime()
-        val deadline = Deadline()
-        val lower = server.lowercase()
+        val socksPort = remoteTestSocksPort(server)
         val answers = when {
-            lower.startsWith("https://") -> doh(server, viaSocks = true, deadline)
+            lower.startsWith("https://") ->
+                doh(server, viaSocks = true, Deadline(), socksPort)
             lower.startsWith("tcp://") ->
-                tcpDns(server.substring(6), viaSocks = true, deadline)
-            lower.startsWith("quic://") -> return Result(false, 0, 0, unsupported = true)
-            else -> udpViaSocks(server, deadline)
+                tcpDns(server.substring(6), viaSocks = true, Deadline(), socksPort)
+            lower.startsWith("quic://") ->
+                return Result(false, 0, 0, unsupported = true)
+            else -> udpViaSocks(server, Deadline(), socksPort)
         }
-        Result(answers > 0, elapsedMs(start), answers)
+        clampedResult(answers > 0, elapsedMs(start), answers)
     }.getOrElse { Result(false, 0, 0) }
 
     /** Domestic leg direct, or the phone resolver for system localhost. */
@@ -130,13 +134,28 @@ object DnsTest {
             // success on a dead road. The UI routes System
             // through SystemDnsTest no-cache instead.
             server == "localhost" -> return Result(false, 0, 0, unsupported = true)
-            lower.startsWith("https://") -> doh(server, viaSocks = false, deadline)
-            lower.startsWith("tcp://") ->
-                tcpDns(server.substring(6), viaSocks = false, deadline)
             lower.startsWith("quic://") -> return Result(false, 0, 0, unsupported = true)
+            lower.startsWith("https://") || lower.startsWith("tcp://") -> {
+                // A hostname with no pinned address cannot
+                // be dialed direct without asking the phone
+                // resolver for the resolver: unsupported,
+                // never a false no-answer.
+                val host = ManualRouting.dnsDestination(server)?.host
+                if (host == null ||
+                    (literalAddress(host) == null &&
+                        host.lowercase() !in PINNED_HOSTS)
+                ) {
+                    return Result(false, 0, 0, unsupported = true)
+                }
+                if (lower.startsWith("https://")) {
+                    doh(server, viaSocks = false, deadline)
+                } else {
+                    tcpDns(server.substring(6), viaSocks = false, deadline)
+                }
+            }
             else -> udpDirect(server, deadline)
         }
-        Result(answers > 0, elapsedMs(start), answers)
+        clampedResult(answers > 0, elapsedMs(start), answers)
     }.getOrElse { Result(false, 0, 0) }
 
     private fun elapsedMs(startNanos: Long): Long =
@@ -165,11 +184,17 @@ object DnsTest {
     /**
      * A-record answer count when [bytes] is a matching
      * NOERROR response to the test query, else -1. Pure.
-     * The question must echo exactly (name, A, IN) and every
-     * answer record must walk inside the packet: an
-     * ANCOUNT header alone is a claim any spoofer can make,
-     * and a response to some other question is not this
-     * test answering.
+     * The question must echo exactly (name, A, IN), every
+     * record in every section must walk inside the packet
+     * with nothing trailing, and the answers must belong
+     * to the test name: an A record counts only for the
+     * test name itself or for the end of its CNAME chain,
+     * and only with a public address. An ANCOUNT header
+     * alone is a claim any spoofer can make, an A record
+     * for some other owner is some other answer, and a
+     * private address for a public test name is a
+     * rebinding answer, not this resolver proving itself.
+     * The count clamps at [MAX_ANSWERS].
      */
     fun parseAnswers(bytes: ByteArray, id: Int): Int {
         if (bytes.size < 12) return -1
@@ -182,6 +207,14 @@ object DnsTest {
         if (flags and 0x0200 != 0) return -1 // truncated: not a proven answer
         if (flags and 0x000F != 0) return -1 // rcode
         if (u16(4) != 1) return -1 // exactly our one question echoed
+        val answerCount = u16(6)
+        val authorityCount = u16(8)
+        val additionalCount = u16(10)
+        if (answerCount > 256 || authorityCount > 256 ||
+            additionalCount > 256
+        ) {
+            return -1
+        }
         // Walk a possibly compressed name at [at]; returns
         // the offset just past it in the original stream and
         // the decoded name, or null when it leaves the packet
@@ -221,20 +254,72 @@ object DnsTest {
         if (afterQuestion + 4 > bytes.size) return -1
         if (u16(afterQuestion) != 1 || u16(afterQuestion + 2) != 1) return -1
         var pos = afterQuestion + 4
-        var aRecords = 0
-        repeat(u16(6)) {
-            val (afterName, _) = walkName(pos) ?: return -1
-            pos = afterName
-            if (pos + 10 > bytes.size) return -1
-            val type = u16(pos)
-            val rrClass = u16(pos + 2)
-            val rdLength = u16(pos + 8)
-            pos += 10
-            if (pos + rdLength > bytes.size) return -1
-            if (type == 1 && rrClass == 1 && rdLength == 4) aRecords++
-            pos += rdLength
+        data class Record(
+            val owner: String, val type: Int, val rrClass: Int,
+            val rdataAt: Int, val rdLength: Int,
+        )
+        fun walkRecords(count: Int): List<Record>? {
+            val records = ArrayList<Record>()
+            repeat(count) {
+                val (afterName, owner) = walkName(pos) ?: return null
+                pos = afterName
+                if (pos + 10 > bytes.size) return null
+                val type = u16(pos)
+                val rrClass = u16(pos + 2)
+                val rdLength = u16(pos + 8)
+                pos += 10
+                if (pos + rdLength > bytes.size) return null
+                records.add(
+                    Record(
+                        owner.lowercase().trimEnd('.'),
+                        type, rrClass, pos, rdLength,
+                    ),
+                )
+                pos += rdLength
+            }
+            return records
         }
-        return aRecords
+        val answers = walkRecords(answerCount) ?: return -1
+        walkRecords(authorityCount) ?: return -1
+        walkRecords(additionalCount) ?: return -1
+        if (pos != bytes.size) return -1 // trailing bytes: not this packet
+        // Follow the CNAME chain from the test name. One
+        // CNAME per owner, public target names only, no
+        // loops, bounded hops.
+        var owner = TEST_NAME
+        val seen = HashSet<String>()
+        while (true) {
+            if (!seen.add(owner)) return -1
+            val cnames = answers.filter {
+                it.owner == owner && it.type == 5 && it.rrClass == 1
+            }
+            if (cnames.isEmpty()) break
+            if (cnames.size > 1) return -1
+            val cname = cnames.single()
+            val (afterTarget, target) = walkName(cname.rdataAt)
+                ?: return -1
+            if (afterTarget > cname.rdataAt + cname.rdLength) return -1
+            val targetName = target.lowercase().trimEnd('.')
+            if (targetName.isEmpty() || '.' !in targetName ||
+                ManualRouting.isPrivateDomainScope("domain:$targetName")
+            ) {
+                return -1
+            }
+            owner = targetName
+            if (seen.size > 8) return -1
+        }
+        var aRecords = 0
+        for (record in answers) {
+            if (record.type != 1 || record.rrClass != 1) continue
+            if (record.owner != owner) continue
+            if (record.rdLength != 4) return -1
+            val value = (0 until 4).fold(0L) { acc, i ->
+                (acc shl 8) or (bytes[record.rdataAt + i].toLong() and 0xFF)
+            }
+            if (ManualRouting.isNonPublicV4(value)) return -1
+            aRecords++
+        }
+        return aRecords.coerceAtMost(MAX_ANSWERS)
     }
 
     private val secureRandom = SecureRandom()
@@ -266,12 +351,12 @@ object DnsTest {
     }
 
     /** SOCKS5 UDP associate to the serving core, query to server:53. */
-    private fun udpViaSocks(server: String, deadline: Deadline): Int {
+    private fun udpViaSocks(server: String, deadline: Deadline, socksPort: Int): Int {
         val id = queryId()
         val query = buildQuery(TEST_NAME, id)
         Socket().use { control ->
             control.connect(
-                InetSocketAddress("127.0.0.1", CoreManager.SOCKS_PORT),
+                InetSocketAddress("127.0.0.1", socksPort),
                 deadline.remainingMs(),
             )
             deadline.arm(control)
@@ -359,7 +444,15 @@ object DnsTest {
         "dns.google" to "8.8.8.8",
         "dns.cloudflare.com" to "162.159.61.8",
         "one.one.one.one" to "1.1.1.1",
+        "1dot1dot1dot1.cloudflare-dns.com" to "1.1.1.1",
+        "cloudflare-dns.com" to "104.16.248.249",
         "dns.quad9.net" to "9.9.9.9",
+        "unfiltered.adguard-dns.com" to "94.140.14.140",
+        "dns.umbrella.com" to "208.67.220.220",
+        "dns.sse.cisco.com" to "208.67.220.220",
+        "doh.pub" to "1.12.12.12",
+        "dot.pub" to "1.12.12.12",
+        "dns.sb" to "45.11.45.11",
     )
 
     /**
@@ -440,6 +533,7 @@ object DnsTest {
 
     private fun tcpSocket(
         host: String, port: Int, viaSocks: Boolean, deadline: Deadline,
+        socksPort: Int = CoreManager.SOCKS_PORT,
     ): Socket {
         check(port in 1..65535) { "port" }
         if (!viaSocks) {
@@ -454,7 +548,7 @@ object DnsTest {
         val socket = Socket()
         try {
             socket.connect(
-                InetSocketAddress("127.0.0.1", CoreManager.SOCKS_PORT),
+                InetSocketAddress("127.0.0.1", socksPort),
                 deadline.remainingMs(),
             )
             deadline.arm(socket)
@@ -514,11 +608,14 @@ object DnsTest {
         }
     }
 
-    private fun tcpDns(authority: String, viaSocks: Boolean, deadline: Deadline): Int {
+    private fun tcpDns(
+        authority: String, viaSocks: Boolean, deadline: Deadline,
+        socksPort: Int = CoreManager.SOCKS_PORT,
+    ): Int {
         val (host, port) = splitAuthority(authority, 53)
         val id = queryId()
         val query = buildQuery(TEST_NAME, id)
-        tcpSocket(host, port, viaSocks, deadline).use { socket ->
+        tcpSocket(host, port, viaSocks, deadline, socksPort).use { socket ->
             val out = socket.getOutputStream()
             out.write(query.size shr 8); out.write(query.size); out.write(query); out.flush()
             val input = socket.getInputStream()
@@ -531,7 +628,10 @@ object DnsTest {
     }
 
     /** DoH GET with dns= parameter, binary body kept binary. */
-    private fun doh(url: String, viaSocks: Boolean, deadline: Deadline): Int {
+    private fun doh(
+        url: String, viaSocks: Boolean, deadline: Deadline,
+        socksPort: Int = CoreManager.SOCKS_PORT,
+    ): Int {
         val rest = url.substring(8)
         val slash = rest.indexOf('/')
         val authority = if (slash >= 0) rest.substring(0, slash) else rest
@@ -545,7 +645,7 @@ object DnsTest {
         val id = queryId()
         val encoded = Base64.getUrlEncoder().withoutPadding()
             .encodeToString(buildQuery(TEST_NAME, id))
-        val plain = tcpSocket(host, port, viaSocks, deadline)
+        val plain = tcpSocket(host, port, viaSocks, deadline, socksPort)
         val factory = SSLSocketFactory.getDefault() as SSLSocketFactory
         val ssl = factory.createSocket(plain, host, port, true) as SSLSocket
         ssl.use { socket ->
